@@ -118,7 +118,10 @@ def negotiate_all(brief: BuyerBrief, offers: list[ProviderOffer]) -> dict:
 def tournament(brief: BuyerBrief, offers: list[ProviderOffer]) -> dict:
     """Every buyer strategy against every eligible offer, one Modal job per pairing."""
     pairs = [{**o.model_dump(mode="json"), "strategy": s} for o in offers for s in agents.STRATEGIES]
-    return _fan_out(NEGOTIATE_FUNCTION, NEGOTIATE_FN, negotiate_job, brief, pairs, 180)
+    run = _fan_out(NEGOTIATE_FUNCTION, NEGOTIATE_FN, negotiate_job, brief, pairs, 180)
+    for job, pair in zip(run["jobs"], pairs):  # label from the input, whatever version the worker runs
+        job["strategy"] = pair["strategy"]
+    return run
 
 
 def results_from(run: dict) -> list[ScreeningResult]:
