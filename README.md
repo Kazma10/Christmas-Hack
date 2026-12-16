@@ -12,6 +12,10 @@ Matches synthetic renewable generators with commercial buyers looking for a powe
 
 **Demo prototype only.** All projects, prices and outcomes are synthetic. Not an energy broker, legal adviser or contracting service.
 
+## Rate limit
+
+Every endpoint that can call Claude (`/api/screen`, `/api/negotiate`, `/api/negotiate_all`, `/api/parse_brief`) is limited in memory to 10 requests per IP per hour and 120 per day across everyone. A full demo run is about 3 such requests. Change the limits with `PPA_LIMIT_PER_IP_HOUR` and `PPA_LIMIT_PER_DAY`.
+
 ## Plain-English brief and 1soul events
 
 - **Fill brief with Claude** (`POST /api/parse_brief`): type your needs in a sentence and Claude fills the form through a tool call validated against `BuyerBrief`.

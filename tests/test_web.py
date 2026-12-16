@@ -65,3 +65,25 @@ def test_onesoul_events(monkeypatch):
     assert [e["title"] for e in r["upcoming"]] == ["New"] and [e["title"] for e in r["recent"]] == ["Old"]
     assert "secret" not in str(r)
     onesoul._cache.clear()
+
+
+def test_claude_endpoints_are_rate_limited(monkeypatch):
+    from ppa import limits
+
+    monkeypatch.setenv("PPA_SCREENING", "local")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(limits, "PER_IP_PER_HOUR", 2)
+    c = TestClient(app)
+    brief = DEMO_BRIEF.model_dump(mode="json")
+    assert [c.post("/api/screen", json=brief).status_code for _ in range(3)] == [200, 200, 429]
+    assert c.post("/api/screen", json=brief, headers={"x-forwarded-for": "203.0.113.9"}).status_code == 429
+    monkeypatch.setattr(limits, "_client_ip", lambda request: "203.0.113.9")
+    assert c.post("/api/screen", json=brief).status_code == 200
+    assert c.get("/api/status").status_code == 200
+
+    limits.reset()
+    monkeypatch.setattr(limits, "GLOBAL_PER_DAY", 1)
+    assert c.post("/api/screen", json=brief).status_code == 200
+    monkeypatch.setattr(limits, "_client_ip", lambda request: "198.51.100.1")
+    r = c.post("/api/screen", json=brief)
+    assert r.status_code == 429 and "Daily" in r.json()["detail"]

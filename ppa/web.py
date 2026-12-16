@@ -4,11 +4,12 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
 from . import agents, deals
+from .limits import claude_budget
 from .matching import load_offers, rank, screen_offer
 from .models import DEMO_BRIEF, BuyerBrief
 from .negotiation import negotiate
@@ -61,7 +62,7 @@ def offers():
     return [o.public() for o in load_offers()]
 
 
-@app.post("/api/screen")
+@app.post("/api/screen", dependencies=[Depends(claude_budget)])
 def screen(brief: BuyerBrief):
     run = screen_all(brief, load_offers())
     ranked = rank(results_from(run))
@@ -72,7 +73,7 @@ def screen(brief: BuyerBrief):
                         for r in ranked]}
 
 
-@app.post("/api/negotiate")
+@app.post("/api/negotiate", dependencies=[Depends(claude_budget)])
 def negotiate_route(req: NegotiateRequest):
     offer = next((o for o in load_offers() if o.id == req.offer_id), None)
     if offer is None:
@@ -82,7 +83,7 @@ def negotiate_route(req: NegotiateRequest):
     return out
 
 
-@app.post("/api/negotiate_all")
+@app.post("/api/negotiate_all", dependencies=[Depends(claude_budget)])
 def negotiate_all_route(req: NegotiateAllRequest):
     eligible = [o for o in load_offers() if screen_offer(req.brief, o).status != "rejected"]
     run = negotiate_all(req.brief, eligible)
@@ -123,7 +124,7 @@ def invite(deal_id: str):
                     headers={"Content-Disposition": f'attachment; filename="ppa-intro-{deal_id}.ics"'})
 
 
-@app.post("/api/parse_brief")
+@app.post("/api/parse_brief", dependencies=[Depends(claude_budget)])
 def parse_brief(req: ParseBriefRequest):
     if not agents.anthropic_enabled():
         raise HTTPException(503, "Claude is not configured; fill in the form instead")
