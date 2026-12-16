@@ -252,7 +252,7 @@ function pickBuyer(id){const b=BUYERS.find(x=>x.id===id);if(!b)return;fill(b.bri
 api('/api/status').then(s=>{S=s;status(s);fill(s.demo_brief);nextUp($('go'));
   api('/api/buyers').then(bs=>{BUYERS=bs;$('personas').innerHTML=bs.map(b=>`<button type="button" class="persona" data-id="${esc(b.id)}" title="${esc(b.sector)}" onclick="pickBuyer('${esc(b.id)}')">${esc(b.name)}</button>`).join('');
     const q=new URLSearchParams(location.search);if(q.get('buyer'))pickBuyer(q.get('buyer'));
-    if(q.get('autoplay')){history.replaceState(null,'','/app');autoplay();}});});
+    if(sessionStorage.getItem('ppa-autoplay')){sessionStorage.removeItem('ppa-autoplay');autoplay();}});});
 function fill(d){const f=$('brief');d={...d,annual_mwh:Math.max(1,Math.ceil(d.annual_mwh))};for(const [k,v] of Object.entries(d)) if(f[k]) f[k].value=Array.isArray(v)?v.join(', '):v;}
 $('nlgo').onclick=async()=>{const text=$('nltext').value.trim();if(text.length<3)return;$('nlgo').disabled=true;$('nlmsg').innerHTML='<span class="spin"></span>Claude is reading your brief…';
   try{const r=await api('/api/parse_brief',{text});fill(r.brief);document.querySelectorAll('.persona').forEach(e=>e.classList.remove('on'));$('nlmsg').textContent='Filled by Claude. Check it, then screen offers.';nextUp($('go'));}
