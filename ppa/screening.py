@@ -119,8 +119,8 @@ def tournament(brief: BuyerBrief, offers: list[ProviderOffer]) -> dict:
     """Every buyer strategy against every eligible offer, one Modal job per pairing."""
     pairs = [{**o.model_dump(mode="json"), "strategy": s} for o in offers for s in agents.STRATEGIES]
     run = _fan_out(NEGOTIATE_FUNCTION, NEGOTIATE_FN, negotiate_job, brief, pairs, 180)
-    for job, pair in zip(run["jobs"], pairs):  # label from the input, whatever version the worker runs
-        job["strategy"] = pair["strategy"]
+    for job in run["jobs"]:  # a worker from before strategies existed ran the default strategy
+        job.setdefault("strategy", "balanced")
     return run
 
 
