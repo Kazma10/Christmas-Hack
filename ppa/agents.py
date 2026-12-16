@@ -131,7 +131,8 @@ BRIEF_SYSTEM = (
     "You turn a corporate buyer's plain-English description of their renewable power needs into a structured "
     "PPA buyer brief for a synthetic hackathon demo. Region is one of GB, England, Scotland, Wales (GB if unsure). "
     "Technologies are lowercase words such as wind, solar, hydro, most preferred first. Convert GWh to MWh. "
-    "Where the text says nothing, use these defaults: {defaults}.")
+    "Where the text says nothing, use these defaults: {defaults}. Ranges must stay valid: if the text "
+    "sets only one end of a term or start range, adjust the other end so min <= max.")
 
 
 def parse_brief(text: str, defaults: dict) -> dict:
