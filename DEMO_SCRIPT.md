@@ -4,7 +4,7 @@ Live URL: https://kazma10--ppa-matchmaker-web.us-east.modal.run
 
 Two ways to run it. Either way, open the landing page a minute early so the Modal workers are warm.
 
-- **Hands-free:** on the landing page click **Watch the guided demo**. The app plays every step with captions (about 45 seconds); read the "Say" lines over it.
+- **Hands-free:** on the landing page click **Watch the guided demo**. The app plays every step with captions, a spotlight and zoom on each step, and a pointer that clicks the buttons (about 85 seconds). It replays a recorded run, so it makes no AI calls.
 - **Manual:** follow the "Do" column.
 
 | Time | Do | Say |
