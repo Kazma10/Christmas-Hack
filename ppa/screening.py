@@ -27,8 +27,19 @@ def _timed(fn):
             "elapsed_ms": round((time.perf_counter() - t0) * 1000, 2)}
 
 
-def screen_job(brief: dict, offer: dict) -> dict:
+def _warm_imports() -> dict:
+    from . import negotiation, onesoul  # noqa: F401
+
+    if agents.anthropic_enabled():
+        import anthropic  # noqa: F401
+    time.sleep(1)  # hold the container so the other warm-up calls each start their own
+    return {}
+
+
+def screen_job(brief: dict | None, offer: dict | None) -> dict:
     """The unit of work Modal runs once per offer. Plain dicts in and out so it serialises cleanly."""
+    if brief is None:  # warm-up call: start the container and pay the import cost now
+        return _warm_imports()
     def run():
         result = screen_offer(BuyerBrief(**brief), ProviderOffer(**offer)).model_dump(mode="json")
         meet = agents.meet_reason(brief, offer, result) if result["status"] != "rejected" else None
@@ -36,7 +47,9 @@ def screen_job(brief: dict, offer: dict) -> dict:
     return _timed(run)
 
 
-def negotiate_job(brief: dict, offer: dict) -> dict:
+def negotiate_job(brief: dict | None, offer: dict | None) -> dict:
+    if brief is None:
+        return _warm_imports()
     from .negotiation import negotiate
     from .onesoul import get_transport
 
@@ -74,6 +87,22 @@ def _fan_out_inner(name: str, override, job, brief: BuyerBrief, offers: list[Pro
         outs = list(pool.map(lambda o: job(b, o), os_))
     return {"executor": "local", "note": note,
             "jobs": [{**out, "offer_id": o["id"], "call_id": None} for o, out in zip(os_, outs)]}
+
+
+_warmed = 0.0
+
+
+def warm(n_screen: int, n_negotiate: int = 3) -> bool:
+    """Start Modal worker containers ahead of the first click. No Claude calls; at most once a minute."""
+    global _warmed
+    if (os.environ.get("PPA_SCREENING") == "local" or MODAL_FN is None or NEGOTIATE_FN is None
+            or time.time() - _warmed < 60):
+        return False
+    _warmed = time.time()
+    for fn, n in ((MODAL_FN, n_screen), (NEGOTIATE_FN, n_negotiate)):
+        for _ in range(n):
+            fn.spawn(None, None)
+    return True
 
 
 def screen_all(brief: BuyerBrief, offers: list[ProviderOffer]) -> dict:

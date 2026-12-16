@@ -21,14 +21,14 @@ app = modal.App("ppa-matchmaker", image=image)
 web_secrets = [] if os.environ.get("PPA_NO_ANTHROPIC") else [modal.Secret.from_name("anthropic")]
 
 
-@app.function(secrets=web_secrets, timeout=90)
+@app.function(secrets=web_secrets, timeout=90, scaledown_window=900)
 def screen_offer(brief: dict, offer: dict) -> dict:
     from ppa.screening import screen_job
 
     return screen_job(brief, offer)
 
 
-@app.function(secrets=web_secrets, timeout=180)
+@app.function(secrets=web_secrets, timeout=180, scaledown_window=900)
 def negotiate_offer(brief: dict, offer: dict) -> dict:
     from ppa.screening import negotiate_job
 

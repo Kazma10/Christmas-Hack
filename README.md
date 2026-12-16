@@ -1,4 +1,6 @@
-# PPA Matchmaker
+# Greenlight
+
+**Green power deals, greenlit by both sides.** AI agents that match renewable power buyers with generators and negotiate the deal (formerly "PPA Matchmaker").
 
 Matches synthetic renewable generators with commercial buyers looking for a power purchase agreement (PPA). A buyer brief is screened against every provider offer in parallel on [Modal](https://modal.com), Anthropic-powered buyer and provider agents exchange one proposal and at most one counteroffer, a deterministic validator enforces the commercial limits, and a simulated term sheet unlocks only after both sides approve the same terms.
 
@@ -14,7 +16,7 @@ Matches synthetic renewable generators with commercial buyers looking for a powe
 
 ## Rate limit
 
-Every endpoint that can call Claude (`/api/screen`, `/api/negotiate`, `/api/negotiate_all`, `/api/parse_brief`) is limited in memory to 10 requests per IP per hour and 120 per day across everyone. A full demo run is about 3 such requests. Change the limits with `PPA_LIMIT_PER_IP_HOUR` and `PPA_LIMIT_PER_DAY`.
+Every endpoint that can call Claude (`/api/screen`, `/api/negotiate`, `/api/negotiate_all`, `/api/parse_brief`) is limited in memory to 30 requests per IP per hour and 500 per day across everyone. A full demo run is about 3 such requests. Change the limits with `PPA_LIMIT_PER_IP_HOUR` and `PPA_LIMIT_PER_DAY`.
 
 ## Plain-English brief and 1soul events
 
@@ -23,10 +25,12 @@ Every endpoint that can call Claude (`/api/screen`, `/api/negotiate`, `/api/nego
 
 ## 2-minute demo script
 
+A word-for-word version with timings is in [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
+
 1. **0:00 Problem (15s).** Corporate buyers want renewable PPAs; matching them with generators is slow and opaque.
-2. **0:15 Brief + screening (30s).** Open the live URL (landing page), click **Launch the demo**, type "London data centre, about 5 GWh a year, wind or solar, max £80/MWh, 10 years from 2027" and click **Fill brief with Claude**, then **Screen offers**. Point at the status chips (Modal, Claude), the 16 Modal call ids, the parallel speedup, the explainable score bars and the 14 rejected offers with reasons.
+2. **0:15 Brief + screening (30s).** (Shortcut: **Watch the guided demo** on the landing page, or **Guided demo** in the app header, plays this whole flow by itself with captions.) Open the live URL (landing page), click **Launch the demo**, type "London data centre, about 5 GWh a year, wind or solar, max £80/MWh, 10 years from 2027" and click **Fill brief with Claude**, then **Screen offers**. Point at the status chips (Modal, Claude), the 16 Modal call ids, the parallel speedup, the explainable score bars and the 14 rejected offers with reasons.
 3. **0:45 Matchmaker (15s).** Read one Claude **"Why you should meet"** line.
-4. **1:00 Agents negotiate (30s).** Click **Negotiate all in parallel**: one Modal job per offer, each a Claude buyer vs provider negotiation. Open Fenland: £82 ask → £78 counter → accepted, with every validator check green. Mention the provider's floor never reaches the browser.
+4. **1:00 Agents negotiate (30s).** Click **Negotiate all in parallel**: one Modal job per offer, each a Claude buyer vs provider negotiation. Open Fenland: £82 ask → buyer counter → accepted, with every validator check green. Mention the provider's floor never reaches the browser.
 5. **1:30 Approval + booking (20s).** Approve as buyer (still locked), approve as provider (term sheet unlocks), click **Book intro call** and show the live 1soul events card.
 6. **1:50 Close (10s).** Synthetic data, simulated term sheet, 1soul transport simulated; real Modal + Claude.
 
@@ -55,7 +59,7 @@ After `modal deploy`, a local `fastapi dev ppa/web.py` (with `PPA_SCREENING=auto
 | Env var | Meaning |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Enables Claude for agent messages. Unset → deterministic fallback, labelled. |
-| `ANTHROPIC_MODEL` | Default `claude-sonnet-5-5`. |
+| `ANTHROPIC_MODEL` | Default `claude-haiku-5-5`, the cheapest model that kept to the negotiation rules in testing. |
 | `PPA_SCREENING` | `auto` (Modal if deployed, else local), `local`, or `modal` (fail instead of falling back). |
 | `PPA_NO_ANTHROPIC` | Set at `modal deploy` time to skip the `anthropic` Modal secret. |
 

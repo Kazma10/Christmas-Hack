@@ -96,3 +96,19 @@ def test_zero_hourly_quota_returns_429(monkeypatch):
     monkeypatch.setenv("PPA_SCREENING", "local")
     monkeypatch.setattr(limits, "PER_IP_PER_HOUR", 0)
     assert TestClient(app).post("/api/screen", json=DEMO_BRIEF.model_dump(mode="json")).status_code == 429
+
+
+def test_warm_is_a_no_op_without_modal():
+    assert TestClient(app).post("/api/warm").json() == {"warmed": False}
+
+
+def test_guided_demo_replays_a_recorded_run_without_claude(monkeypatch):
+    monkeypatch.setattr("ppa.limits.PER_IP_PER_HOUR", 0)  # replay must not touch the Claude budget
+    c = TestClient(app)
+    s = c.post("/api/demo/screen").json()
+    assert s["recorded"] and len(s["results"]) == 16
+    assert "price_floor" not in str(s)
+    n = c.post("/api/demo/negotiate_all").json()
+    deal = next(o["deal_state"] for o in n["outcomes"] if o["deal"])
+    assert c.post(f"/api/deals/{deal['id']}/approve",
+                  json={"party": "buyer", "terms_hash": deal["terms_hash"]}).json()["term_sheet"] is None

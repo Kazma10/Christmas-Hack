@@ -1,0 +1,944 @@
+{
+ "recorded_at": "2026-12-16",
+ "note": "Recording of one real run of the demo brief on Modal with Claude agents. Replayed by the guided demo; no live calls.",
+ "screen": {
+  "executor": "modal",
+  "note": "16 parallel Modal function calls",
+  "wall_ms": 6646.01,
+  "results": [
+   {
+    "offer_id": "moray-wind",
+    "project": "Moray Firth Wind (synthetic)",
+    "status": "direct_fit",
+    "score": 89.2,
+    "factors": [
+     {
+      "name": "price",
+      "points": 35.0,
+      "max_points": 40.0,
+      "detail": "£4/MWh below ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 14.2,
+      "max_points": 20.0,
+      "detail": "uses 42% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "Scotland"
+     },
+     {
+      "name": "technology",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "wind, first preference"
+     }
+    ],
+    "reasons": [
+     "Asking price £76/MWh is within the £80/MWh ceiling."
+    ],
+    "meet": {
+     "text": "Moray Firth Wind's £76/MWh asking price sits £4/MWh under the buyer's £80/MWh ceiling, and their Scottish wind capacity matches the buyer's wind preference and 10-year term exactly. Their 12,000 MWh/yr of available volume comfortably covers the buyer's 5,000 MWh/yr need, making this a direct fit worth a conversation.",
+     "author": "anthropic:claude-haiku-5-5"
+    },
+    "job": {
+     "call_id": "fc-01M9ZK8XNXZHCDGS1DYTBCNSS1",
+     "task_id": "ta-01M9ZK8A23N3Y5WPZ26SP7P6ER",
+     "elapsed_ms": 4694.45
+    }
+   },
+   {
+    "offer_id": "fenland-solar",
+    "project": "Fenland Sun Farm (synthetic)",
+    "status": "negotiable",
+    "score": 73.7,
+    "factors": [
+     {
+      "name": "price",
+      "points": 22.5,
+      "max_points": 40.0,
+      "detail": "£2/MWh above ceiling, negotiable"
+     },
+     {
+      "name": "volume fit",
+      "points": 16.2,
+      "max_points": 20.0,
+      "detail": "uses 62% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "England"
+     },
+     {
+      "name": "technology",
+      "points": 10.0,
+      "max_points": 15.0,
+      "detail": "solar, accepted"
+     }
+    ],
+    "reasons": [
+     "Asking price £82/MWh is above the £80/MWh ceiling, but the provider's confidential floor is at or below it."
+    ],
+    "meet": {
+     "text": "Fenland Sun Farm can cover the buyer's 5,000 MWh/yr with its 8,000 MWh/yr of England-based solar, and the terms align on region and the 10-year duration. Their asking price of £82/MWh sits only £2 above the buyer's £80 ceiling, so this is a close, negotiable match worth a conversation.",
+     "author": "anthropic:claude-haiku-5-5"
+    },
+    "job": {
+     "call_id": "fc-01M9ZK8XJ22F8PDZ935EP6PJZB",
+     "task_id": "ta-01M9ZK89V0XKCE6A2K3VSKRTJR",
+     "elapsed_ms": 4749.13
+    }
+   },
+   {
+    "offer_id": "antrim-wind",
+    "project": "Antrim Hills Wind (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 36.2,
+      "max_points": 40.0,
+      "detail": "£5/MWh below ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 15.0,
+      "max_points": 20.0,
+      "detail": "uses 50% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 0.0,
+      "max_points": 10.0,
+      "detail": "Northern Ireland"
+     },
+     {
+      "name": "technology",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "wind, first preference"
+     }
+    ],
+    "reasons": [
+     "Region Northern Ireland is outside the buyer's delivery region (GB).",
+     "Asking price £75/MWh is within the £80/MWh ceiling."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8YE7HR2M8GVJBEDQFHB6",
+     "task_id": "ta-01M9ZK8AQCQKJJDXMA2AAVFE8R",
+     "elapsed_ms": 0.15
+    }
+   },
+   {
+    "offer_id": "cambrian-wind",
+    "project": "Cambrian Ridge Wind (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 0.0,
+      "max_points": 40.0,
+      "detail": "floor above ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 18.3,
+      "max_points": 20.0,
+      "detail": "uses 83% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "Wales"
+     },
+     {
+      "name": "technology",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "wind, first preference"
+     }
+    ],
+    "reasons": [
+     "Provider's confidential price floor is above the buyer's ceiling: no deal is possible on price."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8XSYYG5EC7WJGDDBR1WA",
+     "task_id": "ta-01M9ZK89KTNAED2W520BG024RR",
+     "elapsed_ms": 0.13
+    }
+   },
+   {
+    "offer_id": "cornwall-solar",
+    "project": "Cornwall Clay Solar (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 0.0,
+      "max_points": 40.0,
+      "detail": "floor above ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 18.3,
+      "max_points": 20.0,
+      "detail": "uses 83% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "England"
+     },
+     {
+      "name": "technology",
+      "points": 10.0,
+      "max_points": 15.0,
+      "detail": "solar, accepted"
+     }
+    ],
+    "reasons": [
+     "Provider's confidential price floor is above the buyer's ceiling: no deal is possible on price."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8Z7JAJHA38RD9H3TGRTC",
+     "task_id": "ta-01M9ZK8C7SV0FVMWFATT5RD1GR",
+     "elapsed_ms": 0.1
+    }
+   },
+   {
+    "offer_id": "dogger-wind",
+    "project": "Dogger Bank Extension (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 37.5,
+      "max_points": 40.0,
+      "detail": "£6/MWh below ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 11.2,
+      "max_points": 20.0,
+      "detail": "uses 12% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 0.0,
+      "max_points": 15.0,
+      "detail": "no overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "England"
+     },
+     {
+      "name": "technology",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "wind, first preference"
+     }
+    ],
+    "reasons": [
+     "No overlapping term: buyer 10-10 yrs, provider 15-25 yrs.",
+     "Earliest start 2028-01-01 is after the buyer's latest start 2027-12-31.",
+     "Asking price £74/MWh is within the £80/MWh ceiling."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8YPXKC558SY1SWCRKXHF",
+     "task_id": "ta-01M9ZK8BT69S9WV2WKQ792VNCR",
+     "elapsed_ms": 0.1
+    }
+   },
+   {
+    "offer_id": "glen-hydro",
+    "project": "Glen Affric Hydro (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 30.0,
+      "max_points": 40.0,
+      "detail": "£0/MWh below ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 0.0,
+      "max_points": 20.0,
+      "detail": "covers 70% of demand"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "Scotland"
+     },
+     {
+      "name": "technology",
+      "points": 0.0,
+      "max_points": 15.0,
+      "detail": "hydro, not accepted"
+     }
+    ],
+    "reasons": [
+     "Insufficient volume: 3,500 MWh/yr available, 5,000 needed.",
+     "Technology hydro is not in the buyer's accepted list (wind, solar).",
+     "Asking price £80/MWh is within the £80/MWh ceiling."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8ZBG775Q1N7YGEDB1BTC",
+     "task_id": "ta-01M9ZK8BF6DZ8MWPAW1VWVPSVR",
+     "elapsed_ms": 0.11
+    }
+   },
+   {
+    "offer_id": "humber-wind",
+    "project": "Humber Offshore Wind (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 31.2,
+      "max_points": 40.0,
+      "detail": "£1/MWh below ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 12.5,
+      "max_points": 20.0,
+      "detail": "uses 25% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 0.0,
+      "max_points": 15.0,
+      "detail": "no overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "England"
+     },
+     {
+      "name": "technology",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "wind, first preference"
+     }
+    ],
+    "reasons": [
+     "No overlapping term: buyer 10-10 yrs, provider 15-20 yrs.",
+     "Asking price £79/MWh is within the £80/MWh ceiling."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8Y5XCHWYNY7FXXZBFSSD",
+     "task_id": "ta-01M9ZK8AE74GKK5SR2739YTR3R",
+     "elapsed_ms": 0.12
+    }
+   },
+   {
+    "offer_id": "kent-solar",
+    "project": "Kent Downs Solar (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 40.0,
+      "max_points": 40.0,
+      "detail": "£8/MWh below ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 0.0,
+      "max_points": 20.0,
+      "detail": "covers 60% of demand"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "England"
+     },
+     {
+      "name": "technology",
+      "points": 10.0,
+      "max_points": 15.0,
+      "detail": "solar, accepted"
+     }
+    ],
+    "reasons": [
+     "Insufficient volume: 3,000 MWh/yr available, 5,000 needed.",
+     "Asking price £72/MWh is within the £80/MWh ceiling."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8XXX1M0HNZY8QXPBGSPS",
+     "task_id": "ta-01M9ZK89KTWEZV5TWM7E3DBMAR",
+     "elapsed_ms": 0.1
+    }
+   },
+   {
+    "offer_id": "lincs-solar",
+    "project": "Lincolnshire Wolds Solar (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 40.0,
+      "max_points": 40.0,
+      "detail": "£11/MWh below ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 13.3,
+      "max_points": 20.0,
+      "detail": "uses 33% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "England"
+     },
+     {
+      "name": "technology",
+      "points": 10.0,
+      "max_points": 15.0,
+      "detail": "solar, accepted"
+     }
+    ],
+    "reasons": [
+     "Earliest start 2028-04-01 is after the buyer's latest start 2027-12-31.",
+     "Asking price £69/MWh is within the £80/MWh ceiling."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8YZ85MGEKKY7Q1S3GXRY",
+     "task_id": "ta-01M9ZK8BPDA8N7GGKW8KN11SGR",
+     "elapsed_ms": 0.12
+    }
+   },
+   {
+    "offer_id": "orkney-wind",
+    "project": "Orkney Wind Co-op (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 32.5,
+      "max_points": 40.0,
+      "detail": "£2/MWh below ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 17.1,
+      "max_points": 20.0,
+      "detail": "uses 71% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "Scotland"
+     },
+     {
+      "name": "technology",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "wind, first preference"
+     }
+    ],
+    "reasons": [
+     "Earliest start 2029-06-01 is after the buyer's latest start 2027-12-31.",
+     "Asking price £78/MWh is within the £80/MWh ceiling."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8Y9ZF44375ARTR964NQ1",
+     "task_id": "ta-01M9ZK8B0E7JS697ZGV91VES2R",
+     "elapsed_ms": 0.14
+    }
+   },
+   {
+    "offer_id": "severn-tidal",
+    "project": "Severn Tidal Pilot (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 31.2,
+      "max_points": 40.0,
+      "detail": "£1/MWh below ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 15.6,
+      "max_points": 20.0,
+      "detail": "uses 56% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "Wales"
+     },
+     {
+      "name": "technology",
+      "points": 0.0,
+      "max_points": 15.0,
+      "detail": "tidal, not accepted"
+     }
+    ],
+    "reasons": [
+     "Technology tidal is not in the buyer's accepted list (wind, solar).",
+     "Asking price £79/MWh is within the £80/MWh ceiling."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8Y1SCZ3EF4A0AE4NYF3E",
+     "task_id": "ta-01M9ZK8AGS87X7SHHXRQ1HF76R",
+     "elapsed_ms": 0.09
+    }
+   },
+   {
+    "offer_id": "shetland-wind",
+    "project": "Shetland Viking Wind (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 0.0,
+      "max_points": 40.0,
+      "detail": "floor above ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 12.0,
+      "max_points": 20.0,
+      "detail": "uses 20% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "Scotland"
+     },
+     {
+      "name": "technology",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "wind, first preference"
+     }
+    ],
+    "reasons": [
+     "Provider's confidential price floor is above the buyer's ceiling: no deal is possible on price."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8Z3AZ14GJJHKSH16B064",
+     "task_id": "ta-01M9ZK8BT6WT788WTYC90BEWCR",
+     "elapsed_ms": 0.15
+    }
+   },
+   {
+    "offer_id": "snowdonia-hydro",
+    "project": "Snowdonia Run-of-River Hydro (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 17.5,
+      "max_points": 40.0,
+      "detail": "£6/MWh above ceiling, negotiable"
+     },
+     {
+      "name": "volume fit",
+      "points": 20.0,
+      "max_points": 20.0,
+      "detail": "uses 100% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "Wales"
+     },
+     {
+      "name": "technology",
+      "points": 0.0,
+      "max_points": 15.0,
+      "detail": "hydro, not accepted"
+     }
+    ],
+    "reasons": [
+     "Technology hydro is not in the buyer's accepted list (wind, solar).",
+     "Asking price £86/MWh is above the £80/MWh ceiling, but the provider's confidential floor is at or below it."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8YV2XBCY1SNCGAQDZT01",
+     "task_id": "ta-01M9ZK8A23DEZN85YZ9VHZ9QGR",
+     "elapsed_ms": 0.11
+    }
+   },
+   {
+    "offer_id": "solway-solar",
+    "project": "Solway Coast Solar (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 40.0,
+      "max_points": 40.0,
+      "detail": "£9/MWh below ceiling"
+     },
+     {
+      "name": "volume fit",
+      "points": 0.0,
+      "max_points": 20.0,
+      "detail": "covers 80% of demand"
+     },
+     {
+      "name": "term overlap",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "10-10 yrs overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "Scotland"
+     },
+     {
+      "name": "technology",
+      "points": 10.0,
+      "max_points": 15.0,
+      "detail": "solar, accepted"
+     }
+    ],
+    "reasons": [
+     "Insufficient volume: 4,000 MWh/yr available, 5,000 needed.",
+     "Asking price £71/MWh is within the £80/MWh ceiling."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8YJ8P50KHFS1TT0JF4YR",
+     "task_id": "ta-01M9ZK8B5RVHC0GP7HVSP4J9QR",
+     "elapsed_ms": 0.12
+    }
+   },
+   {
+    "offer_id": "yorkshire-wind",
+    "project": "Yorkshire Moors Wind (synthetic)",
+    "status": "rejected",
+    "score": 0.0,
+    "factors": [
+     {
+      "name": "price",
+      "points": 23.8,
+      "max_points": 40.0,
+      "detail": "£1/MWh above ceiling, negotiable"
+     },
+     {
+      "name": "volume fit",
+      "points": 15.6,
+      "max_points": 20.0,
+      "detail": "uses 56% of available volume"
+     },
+     {
+      "name": "term overlap",
+      "points": 0.0,
+      "max_points": 15.0,
+      "detail": "no overlap"
+     },
+     {
+      "name": "region",
+      "points": 10.0,
+      "max_points": 10.0,
+      "detail": "England"
+     },
+     {
+      "name": "technology",
+      "points": 15.0,
+      "max_points": 15.0,
+      "detail": "wind, first preference"
+     }
+    ],
+    "reasons": [
+     "No overlapping term: buyer 10-10 yrs, provider 5-8 yrs.",
+     "Asking price £81/MWh is above the £80/MWh ceiling, but the provider's confidential floor is at or below it."
+    ],
+    "meet": null,
+    "job": {
+     "call_id": "fc-01M9ZK8ZFNZ7VD1RYR1EKM70PK",
+     "task_id": "ta-01M9ZK8C2KJJ6NTTRN98TD7N5R",
+     "elapsed_ms": 0.11
+    }
+   }
+  ]
+ },
+ "negotiate_all": {
+  "executor": "modal",
+  "note": "2 parallel Modal function calls",
+  "wall_ms": 7113.18,
+  "outcomes": [
+   {
+    "offer_id": "fenland-solar",
+    "project": "Fenland Sun Farm (synthetic)",
+    "transport": "Local test adapter (simulation, not 1soul)",
+    "transcript": [
+     {
+      "id": "2b5b39b6-0f64-49e0-b591-d487c20110d5",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "proposal",
+      "sent_at": "2026-12-16T14:14:46+00:00",
+      "price": 82.0,
+      "message": "We propose a synthetic PPA for Fenland Sun Farm (solar, England) at £82/MWh for 5,000 MWh per year over a 10-year term starting 1 April 2027. We look forward to your response.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "61e32f60-bd7f-4b3c-b774-7606a498d87f",
+      "channel": "local",
+      "from": "buyer",
+      "to": "provider",
+      "kind": "counteroffer",
+      "sent_at": "2026-12-16T14:14:47+00:00",
+      "price": 78.5,
+      "message": "Thank you for the proposal of £82/MWh for 5,000 MWh/yr over 10 years from 1 April 2027. Comparable eligible wind projects are publicly asking around £76/MWh, so we would counter at £78.50/MWh.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "b44ad1a6-f810-47c5-8673-5decea71c047",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "accept",
+      "sent_at": "2026-12-16T14:14:48+00:00",
+      "price": 78.5,
+      "message": "We accept the counteroffer of £78.5/MWh for 5,000 MWh per year over 10 years starting 1 April 2027. Thank you for the constructive negotiation.",
+      "author": "anthropic:claude-haiku-5-5"
+     }
+    ],
+    "notes": [],
+    "checks": [
+     {
+      "name": "price within buyer ceiling",
+      "ok": true,
+      "detail": "£78.5 ≤ £80"
+     },
+     {
+      "name": "price at or above provider floor",
+      "ok": true,
+      "detail": "floor is confidential; checked by the rules engine"
+     },
+     {
+      "name": "volume available",
+      "ok": true,
+      "detail": "5,000 ≤ 8,000 MWh/yr"
+     },
+     {
+      "name": "term acceptable to both",
+      "ok": true,
+      "detail": "10 yrs"
+     },
+     {
+      "name": "start date acceptable to both",
+      "ok": true,
+      "detail": "2027-04-01"
+     }
+    ],
+    "counteroffers": 1,
+    "deal": true,
+    "terms": {
+     "offer_id": "fenland-solar",
+     "project": "Fenland Sun Farm (synthetic)",
+     "price": 78.5,
+     "annual_mwh": 5000.0,
+     "term_years": 10,
+     "start_date": "2027-04-01"
+    },
+    "reason": null,
+    "task_id": "ta-01M9ZK8AYZA5CYEB92QYP1CDBR",
+    "elapsed_ms": 6514.94,
+    "call_id": "fc-01M9ZK94PWQ4KBQPADQMXEP26N",
+    "deal_state": null
+   },
+   {
+    "offer_id": "moray-wind",
+    "project": "Moray Firth Wind (synthetic)",
+    "transport": "Local test adapter (simulation, not 1soul)",
+    "transcript": [
+     {
+      "id": "1c7ed3ee-be2a-4392-ad66-0e0c4c36d505",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "proposal",
+      "sent_at": "2026-12-16T14:14:47+00:00",
+      "price": 76.0,
+      "message": "We propose a synthetic PPA for 5,000 MWh per year over 10 years from 1 January 2027, for wind generation in Scotland, at £76/MWh. We look forward to your response.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "a6f35c3f-1092-4bac-981d-bf9534479ceb",
+      "channel": "local",
+      "from": "buyer",
+      "to": "provider",
+      "kind": "accept",
+      "sent_at": "2026-12-16T14:14:48+00:00",
+      "price": 76.0,
+      "message": "We accept Moray Firth Wind's proposal of £76/MWh for 5,000 MWh/yr over 10 years starting 2027-01-01. This is below the £82/MWh publicly asked by comparable solar projects in England, so it represents good value.",
+      "author": "anthropic:claude-haiku-5-5"
+     }
+    ],
+    "notes": [],
+    "checks": [
+     {
+      "name": "price within buyer ceiling",
+      "ok": true,
+      "detail": "£76 ≤ £80"
+     },
+     {
+      "name": "price at or above provider floor",
+      "ok": true,
+      "detail": "floor is confidential; checked by the rules engine"
+     },
+     {
+      "name": "volume available",
+      "ok": true,
+      "detail": "5,000 ≤ 12,000 MWh/yr"
+     },
+     {
+      "name": "term acceptable to both",
+      "ok": true,
+      "detail": "10 yrs"
+     },
+     {
+      "name": "start date acceptable to both",
+      "ok": true,
+      "detail": "2027-01-01"
+     }
+    ],
+    "counteroffers": 0,
+    "deal": true,
+    "terms": {
+     "offer_id": "moray-wind",
+     "project": "Moray Firth Wind (synthetic)",
+     "price": 76.0,
+     "annual_mwh": 5000.0,
+     "term_years": 10,
+     "start_date": "2027-01-01"
+    },
+    "reason": null,
+    "task_id": "ta-01M9ZK8AKZ14EF2YHHJFTMXVXR",
+    "elapsed_ms": 6612.31,
+    "call_id": "fc-01M9ZK94TR3BPYM78YJY2WNFWM",
+    "deal_state": null
+   }
+  ]
+ }
+}

@@ -1,123 +1,160 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>PPA Matchmaker · AI agents that broker renewable power deals</title>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2216%22%20fill%3D%22%23c9f24d%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210.5%22%20fill%3D%22none%22%20stroke%3D%22%230e1a14%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M10.8%2016.4l3.6%203.6%207-7.4%22%20fill%3D%22none%22%20stroke%3D%22%230e1a14%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E"><title>Greenlight · Green power deals, greenlit by both sides.</title><meta name="description" content="AI agents match renewable power buyers with generators and negotiate the deal. Nothing is final until both sides approve.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0b0b0f;--ink2:#4b4b57;--ink3:#8b8b96;--line:#e7e7ec;--bg:#fafafa;--green:#16a34a;--buyer:#2563eb;--prov:#7c3aed}
+:root{--ink:#0e1a14;--ink2:#3d4a43;--ink3:#5f6b64;--paper:#eef2ec;--card:#fbfdfa;--line:#d3dbd2;--volt:#c9f24d;--forest:#0e1a14;
+  --green:#15803d;--amber:#b45309;--buyer:#0b6e99;--prov:#c2410c;--disp:"Bricolage Grotesque",Georgia,serif}
 *{box-sizing:border-box}html,body{margin:0}html{scroll-behavior:smooth}
-body{font:15px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;text-decoration:none}
-.mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#16a34a,#2563eb 60%,#7c3aed);display:grid;place-items:center;color:#fff;font-size:14px}
-nav .links{display:flex;gap:22px;align-items:center;font-size:14px;color:var(--ink2)}nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;border-radius:10px;padding:12px 18px;text-decoration:none;transition:transform .15s,opacity .15s}
-.btn:hover{transform:translateY(-1px)}.btn.dark{background:var(--ink);color:#fff}.btn.light{border:1px solid var(--line);background:#fff}
-nav .btn{padding:8px 14px;font-size:13.5px}
-.hero{position:relative;overflow:hidden;padding:96px 0 72px;text-align:center}
-.hero:before{content:'';position:absolute;inset:-40% -10% auto;height:620px;background:radial-gradient(closest-side,rgba(22,163,74,.13),transparent),radial-gradient(closest-side at 70% 40%,rgba(124,58,237,.12),transparent),radial-gradient(closest-side at 30% 60%,rgba(37,99,235,.10),transparent);z-index:-1}
-.pill{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;font-weight:500;color:var(--ink2);border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px}
-.pill i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.18)}
-h1{font-size:clamp(36px,6vw,64px);line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:22px auto 18px;max-width:860px}
-h1 span{background:linear-gradient(90deg,#16a34a,#2563eb,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{font-size:18px;color:var(--ink2);max-width:640px;margin:0 auto 32px}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:64px auto 0;max-width:880px}
-.stats div{background:#fff;padding:20px}.stats b{display:block;font-size:26px;letter-spacing:-.02em}.stats span{font-size:13px;color:var(--ink3)}
-section{padding:80px 0;border-top:1px solid var(--line)}
-.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
-h2{font-size:clamp(26px,3.5vw,38px);letter-spacing:-.025em;line-height:1.15;margin:8px 0 14px}
-.lead{color:var(--ink2);max-width:640px;margin:0 0 40px}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:s}
-.st{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff;position:relative}
-.st:before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center;margin-bottom:12px}
-.st h3{font-size:15px;margin:0 0 6px}.st p{font-size:13.5px;color:var(--ink2);margin:0}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{border:1px solid var(--line);border-radius:16px;padding:24px;background:#fff}
-.card .tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink2)}
-.card h3{font-size:18px;margin:14px 0 8px;letter-spacing:-.01em}.card p{color:var(--ink2);font-size:14px;margin:0}
-.buyers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.buyer{display:block;border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;background:#fff;transition:border-color .15s,box-shadow .15s,transform .15s}
-.buyer:hover{border-color:#cfcfd6;box-shadow:0 8px 24px rgba(0,0,0,.06);transform:translateY(-2px)}
-.buyer b{display:block;font-size:15px}.buyer small{color:var(--ink3);font-size:12.5px}.buyer p{font-size:13px;color:var(--ink2);margin:10px 0 0}
-.buyer .go{display:inline-block;margin-top:12px;font-size:13px;font-weight:600}
-.chat{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-.m{max-width:80%;padding:12px 15px;border-radius:16px;font-size:14px}
-.m small{display:block;font-size:11.5px;font-weight:600;margin-bottom:3px;opacity:.75}
-.m.p{align-self:flex-start;background:#f5f1ff;border-top-left-radius:4px}.m.b{align-self:flex-end;background:#eff4ff;border-top-right-radius:4px}
-.m.ok{align-self:center;background:#ecfdf3;color:#166534;font-weight:600;font-size:13px;border-radius:999px;padding:8px 16px}
-.final{text-align:center}
-footer{border-top:1px solid var(--line);padding:28px 0;font-size:12.5px;color:var(--ink3)}
+body{font:16px/1.6 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:inherit}.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+nav{position:sticky;top:0;z-index:9;background:rgba(14,26,20,.92);backdrop-filter:blur(10px);color:#eef2ec}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:18px;text-decoration:none}
+.mark{width:26px;height:26px;border-radius:7px;background:var(--volt);color:var(--ink);display:grid;place-items:center;font-size:15px}
+nav .links{display:flex;gap:26px;align-items:center;font-size:14.5px}nav .links a{text-decoration:none;opacity:.8}nav .links a:hover{opacity:1}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15.5px;border-radius:999px;padding:13px 22px;text-decoration:none;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.volt{background:var(--volt);color:var(--ink)}
+.btn.line{border:1px solid rgba(238,242,236,.35);color:#eef2ec}.btn.ink{background:var(--ink);color:#eef2ec}
+nav .links a.btn{opacity:1;padding:9px 16px;font-size:14px}
+.hero{background:var(--forest);color:#eef2ec;overflow:hidden;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding-top:72px;padding-bottom:88px}
+.live{display:inline-flex;gap:9px;align-items:center;font-size:13px;color:#cfd6cf;border:1px solid rgba(238,242,236,.2);border-radius:999px;padding:5px 13px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--volt)}
+h1{font-family:var(--disp);font-size:clamp(40px,5.6vw,76px);line-height:.98;letter-spacing:-.035em;font-weight:800;margin:22px 0 22px}
+h1 em{font-style:normal;color:var(--volt)}
+h1 .w{display:inline-block;opacity:0;transform:translateY(.5em);animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.sub{font-size:18.5px;color:#c4ccc5;max-width:520px;margin:0 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.viz{position:relative;aspect-ratio:1;max-width:540px;width:100%;margin-left:auto}
+.viz svg{width:100%;height:100%;overflow:visible}
+.viz .ln{stroke:rgba(238,242,236,.16);stroke-width:1;stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset .7s ease,stroke .5s,stroke-width .5s,opacity .5s}
+.viz .ln.on{stroke-dashoffset:0}.viz .ln.rej{opacity:.25}.viz .ln.ok{stroke:var(--volt);stroke-width:1.6}.viz .ln.deal{stroke:var(--volt);stroke-width:3.5}
+.viz .nd{fill:#22332a;stroke:rgba(238,242,236,.35);transition:fill .4s,r .4s,stroke .4s,opacity .4s}
+.viz .nd.run{fill:#eef2ec}.viz .nd.rej{fill:#22332a;opacity:.45}.viz .nd.ok{fill:var(--volt);stroke:var(--volt)}
+.viz .lbl{fill:#aab4ac;font:10.5px "JetBrains Mono",monospace;transition:opacity .4s,fill .4s}.viz .lbl.rej{opacity:.3}.viz .lbl.ok{fill:#eef2ec}
+.viz .hub{fill:var(--volt)}.viz .hubt{fill:var(--ink);font:700 13px "Hanken Grotesk",sans-serif}
+.viz .ring{fill:none;stroke:var(--volt);opacity:0}.viz .ring.go{animation:ping 1.4s ease-out}
+@keyframes ping{from{opacity:.7;r:34}to{opacity:0;r:120}}
+.cap{position:absolute;left:0;right:0;bottom:-34px;text-align:center;font-size:13px;color:#aab4ac;min-height:20px}
+.cap b{color:var(--volt);font-weight:600}
+.tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);margin-top:62px;background:var(--volt);color:var(--ink);font-weight:700;font-size:13.5px;border-radius:999px;padding:6px 13px;opacity:0;transition:all .45s cubic-bezier(.2,1.4,.4,1);white-space:nowrap}
+.tag.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+section{padding:96px 0}
+h2{font-family:var(--disp);font-size:clamp(30px,4vw,50px);letter-spacing:-.03em;line-height:1.02;margin:0 0 16px;font-weight:800;max-width:760px}
+.lead{color:var(--ink2);max-width:600px;margin:0 0 48px;font-size:17.5px}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--ink)}
+.fs{padding:22px 20px 8px 0;border-right:1px solid var(--line);padding-left:20px}.fs:first-child{padding-left:0}.fs:last-child{border-right:0}
+.fs .num{font-family:var(--disp);font-size:54px;font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--ink)}
+.fs h3{font-size:18px;margin:12px 0 6px}.fs p{font-size:14.5px;color:var(--ink2);margin:0}
+.fs .who{display:inline-block;margin-top:12px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--ink);color:var(--paper)}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+.dark{background:var(--forest);color:#eef2ec}.dark .lead{color:#c4ccc5}
+.chat{background:#16261d;border:1px solid rgba(238,242,236,.12);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:12px;min-height:330px}
+.m{max-width:84%;padding:12px 15px;border-radius:16px;font-size:15px;opacity:0;transform:translateY(10px) scale(.97);transition:all .45s cubic-bezier(.2,.8,.2,1)}
+.m.in{opacity:1;transform:none}
+.m small{display:block;font-size:12px;font-weight:600;margin-bottom:3px;opacity:.75}
+.m.p{align-self:flex-start;background:#3a2417;color:#ffe9dc;border-top-left-radius:4px}.m.b{align-self:flex-end;background:#0f3446;color:#dff3fd;border-top-right-radius:4px}
+.m.ok{align-self:center;background:var(--volt);color:var(--ink);font-weight:700;font-size:14px;border-radius:999px;padding:8px 16px}
+.bar{position:relative;height:54px;margin-top:10px}
+.bar .tr{position:absolute;left:0;right:0;top:26px;height:4px;border-radius:2px;background:rgba(238,242,236,.15)}
+.bar .mk{position:absolute;top:19px;width:18px;height:18px;border-radius:50%;margin-left:-9px;transition:left 1s cubic-bezier(.2,.8,.2,1),opacity .4s;opacity:0}
+.bar .mk.in{opacity:1}.bar .mk.pv{background:#f97316}.bar .mk.by{background:#38bdf8}
+.bar .ce{position:absolute;top:10px;bottom:6px;width:2px;background:var(--volt)}
+.bar .t{position:absolute;top:-8px;font-size:11.5px;color:#aab4ac;transform:translateX(-50%);white-space:nowrap}
+.tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.tc:hover{transform:translateY(-6px);box-shadow:0 24px 40px -24px rgba(14,26,20,.35)}
+.tc .big{font-family:var(--disp);font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.tc h3{font-size:20px;margin:14px 0 8px;font-family:var(--disp)}.tc p{color:var(--ink2);font-size:15px;margin:0}
+.tc .tk{display:inline-block;margin-top:16px;font-size:12.5px;font-weight:600;color:var(--ink3)}
+.buyers{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.buyer{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;padding:20px;text-decoration:none;background:var(--card);transition:all .25s cubic-bezier(.2,.8,.2,1)}
+.buyer:hover{background:var(--ink);color:var(--paper);transform:translateY(-4px)}
+.buyer b{font-family:var(--disp);font-size:18px;line-height:1.15}.buyer small{color:var(--ink3);font-size:13px;margin-top:4px}
+.buyer p{font-size:13.5px;color:var(--ink2);margin:12px 0 16px;flex:1}.buyer:hover p,.buyer:hover small{color:#c4ccc5}
+.buyer .go{font-size:13.5px;font-weight:700}.buyer:hover .go{color:var(--volt)}
+.final{text-align:center}.final h2{margin:0 auto 14px}.final .cta{justify-content:center}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(--ink3)}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}nav .links a:not(.btn){display:none}}
+@media(max-width:960px){.hero .wrap,.split{grid-template-columns:1fr}.viz{margin:0 auto 30px}.flow{grid-template-columns:1fr 1fr}.fs{border-right:0;padding-left:0}.tracks{grid-template-columns:1fr}.buyers{grid-template-columns:1fr 1fr}nav .links a:not(.btn){display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.m,h1 .w{opacity:1;transform:none}}
+svg.mark{width:30px;height:30px;padding:0;background:none;border-radius:0;box-shadow:none;flex:none}
+.slogan{font-family:var(--disp);font-weight:600;font-size:18px;color:var(--volt);margin:0 0 14px}
 </style></head><body>
 <nav><div class="wrap">
-  <a class="logo" href="/"><span class="mark">⚡</span>PPA Matchmaker</a>
-  <div class="links"><a href="#how">How it works</a><a href="#stack">Built with</a><a href="#try">Demo buyers</a><a class="btn dark" href="/app">Launch the demo</a></div>
+  <a class="logo" href="/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#c9f24d"/><circle cx="16" cy="16" r="10.5" fill="none" stroke="#0e1a14" stroke-width="2.2"/><path d="M10.8 16.4l3.6 3.6 7-7.4" fill="none" stroke="#0e1a14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Greenlight</a>
+  <div class="links"><a href="#how">How it works</a><a href="#agents">The agents</a><a href="#try">Demo buyers</a><a class="btn volt" href="/app">Launch the demo</a></div>
 </div></nav>
 
 <header class="hero"><div class="wrap">
-  <span class="pill"><i></i>Live on Modal · Claude agents · 1soul events</span>
-  <h1>AI agents that broker <span>renewable power deals</span> in seconds</h1>
-  <p class="sub">Describe your power needs in one sentence. Claude screens every wind, solar, hydro and tidal project in parallel on Modal, negotiates with each provider's agent, and hands you approved terms and a booked intro call.</p>
-  <div class="cta"><a class="btn dark" href="/app">Launch the demo →</a><a class="btn light" href="#how">See how it works</a></div>
-  <div class="stats">
-    <div><b>16</b><span>synthetic GB projects</span></div>
-    <div><b>1 job / offer</b><span>parallel Modal screening</span></div>
-    <div><b>≤1 counter</b><span>bounded Claude negotiation</span></div>
-    <div><b>2 approvals</b><span>before any term sheet</span></div>
+  <div>
+    <span class="live"><i></i>Deployed on Modal · agents by Claude · events from 1soul</span>
+    <p class="slogan">Green power deals, greenlit by both sides.</p>
+    <h1 id="h1">AI agents that broker <em>renewable power deals</em> in seconds</h1>
+    <p class="sub">Describe your power needs in one sentence. Agents screen every project in parallel on Modal, negotiate with each provider, and hand you approved terms and a booked intro call.</p>
+    <div class="cta"><a class="btn volt" href="/app" onclick="sessionStorage.setItem('ppa-autoplay','1')">▶ Watch the guided demo</a><a class="btn line" href="/app">Try it yourself</a></div>
+  </div>
+  <div class="viz" aria-label="Illustration: one buyer brief screened against 16 projects in parallel">
+    <svg viewBox="-270 -270 540 540" id="viz"></svg>
+    <div class="tag" id="tag">Deal · £78/MWh · 10 yrs</div>
+    <div class="cap" id="cap"></div>
   </div>
 </div></header>
 
 <section id="how"><div class="wrap">
-  <div class="eyebrow">How it works</div>
-  <h2>From a sentence to a signed-off deal</h2>
-  <p class="lead">Corporate power purchase agreements usually take months of brokers, spreadsheets and email. PPA Matchmaker runs the first round with agents, under hard commercial rules.</p>
-  <div class="steps">
-    <div class="st"><h3>Brief</h3><p>Type your needs in plain English. Claude fills a structured brief: volume, region, technology, price ceiling, term.</p></div>
-    <div class="st"><h3>Screen</h3><p>Every offer is screened as its own Modal job, in parallel, with explainable scores and reasons.</p></div>
-    <div class="st"><h3>Match</h3><p>Claude writes why each eligible buyer and provider should meet, using only public facts.</p></div>
-    <div class="st"><h3>Negotiate</h3><p>Buyer and provider agents trade one proposal and at most one counteroffer. A validator enforces the limits.</p></div>
-    <div class="st"><h3>Approve &amp; book</h3><p>Both sides approve identical terms, then a term sheet unlocks and you book an intro call.</p></div>
+  <h2 class="rv">From one sentence to a signed-off deal</h2>
+  <p class="lead rv">Corporate power purchase agreements take months of brokers, spreadsheets and email. Greenlight runs the first round with agents, under hard commercial rules.</p>
+  <div class="flow">
+    <div class="fs rv"><div class="num">1</div><h3>Brief</h3><p>Type your needs in plain English. The brief is filled in for you: volume, region, technology, price ceiling, term.</p><span class="who">Claude</span></div>
+    <div class="fs rv"><div class="num">2</div><h3>Screen</h3><p>Every project is screened as its own job, all at once, with explainable scores and rejection reasons.</p><span class="who">Modal</span></div>
+    <div class="fs rv"><div class="num">3</div><h3>Match</h3><p>Each eligible pair gets a written reason to meet, using only public facts.</p><span class="who">Claude</span></div>
+    <div class="fs rv"><div class="num">4</div><h3>Negotiate</h3><p>Buyer and provider agents trade one proposal and at most one counteroffer. A validator enforces the limits.</p><span class="who">Claude on Modal</span></div>
+    <div class="fs rv"><div class="num">5</div><h3>Approve and book</h3><p>Both sides approve identical terms. The term sheet unlocks and you book an intro call.</p><span class="who">1soul events</span></div>
+  </div>
+</div></section>
+
+<section class="dark" id="agents"><div class="wrap split">
+  <div>
+    <h2 class="rv">Agents haggle so people don't have to</h2>
+    <p class="lead rv">Fenland Sun Farm asks above the buyer's ceiling. The buyer agent counters once. The provider's price floor stays confidential, and a rules validator checks every number before anyone can approve.</p>
+    <a class="btn volt rv" href="/app?buyer=datacentre">Run this negotiation live →</a>
+  </div>
+  <div class="chat rv" id="chat">
+    <div class="m p"><small>Provider agent · Claude</small>We can offer 5,000 MWh/yr of solar from April 2027 for 10 years at £82/MWh.</div>
+    <div class="m b"><small>Buyer agent · Claude</small>Our ceiling is £80. We can commit to the full 10-year term at £78/MWh.</div>
+    <div class="m p"><small>Provider agent · Claude</small>Agreed at £78/MWh for 10 years.</div>
+    <div class="m ok">✓ Validator passed · ready for dual approval</div>
+    <div class="bar"><div class="tr"></div><div class="ce" style="left:60%"></div><div class="t" style="left:60%">buyer ceiling £80</div>
+      <div class="mk pv" id="mkp" style="left:80%"></div><div class="mk by" id="mkb" style="left:40%"></div></div>
   </div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="eyebrow">Example negotiation (demo brief)</div>
-  <h2 style="text-align:center">Agents haggle so people don't have to</h2>
-  <p class="lead" style="margin:0 auto 32px;text-align:center">Fenland Sun Farm asks above the buyer's ceiling. The buyer agent counters once, inside the provider's confidential floor.</p>
-  <div class="chat">
-    <div class="m p"><small>Provider agent · Claude</small>We can offer 5,000 MWh/yr of solar from April 2027 for 10 years at £82/MWh.</div>
-    <div class="m b"><small>Buyer agent · Claude</small>Our ceiling is £80. We can commit to the full 10-year term at £78/MWh.</div>
-    <div class="m p"><small>Provider agent · Claude</small>Agreed at £78/MWh for 10 years.</div>
-    <div class="m ok">✓ Validator: within ceiling and floor · ready for dual approval</div>
+  <h2 class="rv">Three sponsors, one agent pipeline</h2>
+  <p class="lead rv">Built in a day for the Imperial AI Agents Buildathon.</p>
+  <div class="tracks">
+    <div class="tc rv"><div class="big"><span data-count="16">0</span> jobs</div><h3>Parallel on Modal</h3><p>One Modal call per project for screening and one per eligible project for negotiation. The app shows how much faster the batch ran.</p><span class="tk">Track 01 · Best agent on Modal</span></div>
+    <div class="tc rv"><div class="big"><span data-count="3">0</span> roles</div><h3>Claude with reasons</h3><p>Claude reads the brief, explains why each match should meet, and plays both sides of the negotiation. Every message names its author.</p><span class="tk">Track 03 · Matchmaker agent</span></div>
+    <div class="tc rv"><div class="big"><span data-count="30">0</span> min</div><h3>From match to meeting</h3><p>After both approvals, book a 30-minute intro call and browse live public events from the 1soul API to meet in person.</p><span class="tk">Track 02 · 1soul integration</span></div>
   </div>
 </div></section>
 
-<section id="stack"><div class="wrap">
-  <div class="eyebrow">Built with</div>
-  <h2>Three sponsors, one agent pipeline</h2>
-  <div class="grid3">
-    <div class="card"><span class="tag">Track 01 · Modal</span><h3>Parallel by default</h3><p>One Modal function call per offer for screening, and one per eligible offer for negotiation. The app shows how much faster the batch ran than the jobs end to end.</p></div>
-    <div class="card"><span class="tag">Track 03 · Claude</span><h3>Agents with reasons</h3><p>Claude parses the brief, explains why each match should meet, and plays both sides of the negotiation, with every message labelled by its author.</p></div>
-    <div class="card"><span class="tag">Track 02 · 1soul</span><h3>From match to meeting</h3><p>After dual approval, book a 30-minute intro call (.ics) and browse live public events from the 1soul API to meet in person.</p></div>
-  </div>
-</div></section>
-
-<section id="try"><div class="wrap">
-  <div class="eyebrow">Try it</div>
-  <h2>Pick a demo buyer</h2>
-  <p class="lead">Each one is a synthetic company whose brief leads to a different outcome.</p>
+<section id="try" style="padding-top:0"><div class="wrap">
+  <h2 class="rv">Pick a demo buyer</h2>
+  <p class="lead rv">Five synthetic companies. Each brief leads to a different outcome.</p>
   <div class="buyers" id="buyers"></div>
 </div></section>
 
-<section class="final"><div class="wrap">
-  <h2>See the agents work live</h2>
-  <p class="lead" style="margin:0 auto 28px">The whole flow takes about a minute.</p>
-  <a class="btn dark" href="/app">Launch the demo →</a>
+<section class="dark final"><div class="wrap">
+  <h2 class="rv">See the agents work live</h2>
+  <p class="lead rv" style="margin:0 auto 30px">The guided demo runs the whole flow in about a minute.</p>
+  <div class="cta rv"><a class="btn volt" href="/app" onclick="sessionStorage.setItem('ppa-autoplay','1')">▶ Watch the guided demo</a><a class="btn line" href="/app">Try it yourself</a></div>
 </div></section>
 
 <footer><div class="wrap">
@@ -126,7 +163,43 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></footer>
 <script>
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-fetch('/api/buyers').then(r=>r.json()).then(bs=>{document.getElementById('buyers').innerHTML=bs.map(b=>
-  `<a class="buyer" href="/app?buyer=${encodeURIComponent(b.id)}"><b>${esc(b.name)}</b><small>${esc(b.sector)}</small><p>${esc(b.text)}</p><span class="go">Run this brief →</span></a>`).join('')});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// headline: word-by-word rise
+{const h=document.getElementById('h1');let i=0;const wrap=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3){const f=document.createDocumentFragment();
+  c.textContent.split(/(\s+)/).forEach(t=>{if(!t.trim()){f.append(t);return}const s=document.createElement('span');s.className='w';s.style.animationDelay=(i++*70)+'ms';s.textContent=t;f.append(s)});c.replaceWith(f)}else wrap(c)}};wrap(h);}
+// hero: one brief fans out to every project
+const NS='http://www.w3.org/2000/svg', svg=document.getElementById('viz'), cap=document.getElementById('cap'), tag=document.getElementById('tag');
+const el=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);svg.append(e);return e};
+async function hero(offers){const N=offers.length, P=offers.map((o,i)=>{const a=i/N*Math.PI*2-Math.PI/2, r=i%2?205:170;
+    return {o,x:Math.cos(a)*r,y:Math.sin(a)*r,a}});
+  const L=P.map(p=>el('line',{x1:0,y1:0,x2:p.x,y2:p.y,class:'ln'})), ring=el('circle',{cx:0,cy:0,r:34,class:'ring'});
+  const D=P.map(p=>el('circle',{cx:p.x,cy:p.y,r:7,class:'nd'}));
+  const T=P.map(p=>{const t=el('text',{x:p.x+Math.cos(p.a)*16,y:p.y+Math.sin(p.a)*16+3,class:'lbl','text-anchor':Math.cos(p.a)>.3?'start':Math.cos(p.a)<-.3?'end':'middle'});t.textContent=p.o.technology;return t});
+  el('circle',{cx:0,cy:0,r:34,class:'hub'});const ht=el('text',{x:0,y:4,class:'hubt','text-anchor':'middle'});ht.textContent='Buyer';
+  const ok=P.map((p,i)=>['moray-wind','fenland-solar'].includes(p.o.id)?i:-1).filter(i=>i>=0), deal=P.findIndex(p=>p.o.id==='fenland-solar');
+  const set=(arr,i,c)=>arr[i].setAttribute('class',arr[i].getAttribute('class').split(' ')[0]+' '+c);
+  if(still){P.forEach((_,i)=>{const c=ok.includes(i)?'ok':'rej';set(L,i,'on '+c);set(D,i,c);set(T,i,c)});set(L,deal,'on deal');tag.classList.add('on');cap.innerHTML='Illustration of the demo brief';return}
+  for(;;){P.forEach((_,i)=>{set(L,i,'');set(D,i,'');set(T,i,'')});tag.classList.remove('on');
+    cap.innerHTML='A buyer posts <b>one brief</b>';await sleep(1100);
+    ring.classList.remove('go');void ring.getBBox();ring.classList.add('go');
+    cap.innerHTML=`<b>${N} Modal jobs</b> screen every project at once`;P.forEach((_,i)=>{set(L,i,'on');set(D,i,'run')});await sleep(1700);
+    cap.innerHTML='Rules reject the rest, each with a reason';
+    for(const i of P.map((_,i)=>i).filter(i=>!ok.includes(i)).sort(()=>Math.random()-.5)){set(L,i,'on rej');set(D,i,'rej');set(T,i,'rej');await sleep(90)}
+    ok.forEach(i=>{set(L,i,'on ok');set(D,i,'ok');set(T,i,'ok')});await sleep(1300);
+    cap.innerHTML='Claude agents <b>negotiate in parallel</b>';await sleep(1700);
+    set(L,deal,'on deal');D[deal].setAttribute('r',11);tag.classList.add('on');cap.innerHTML='Both sides approve · <b>intro call booked</b>';await sleep(3400);D[deal].setAttribute('r',7);}}
+fetch('/api/warm',{method:'POST'}).catch(()=>{});
+fetch('/api/offers').then(r=>r.json()).then(os=>{hero(os);});
+fetch('/api/buyers').then(r=>r.json()).then(bs=>{document.getElementById('buyers').innerHTML=bs.map((b,i)=>
+  `<a class="buyer rv" style="transition-delay:${i*70}ms" href="/app?buyer=${encodeURIComponent(b.id)}"><b>${esc(b.name)}</b><small>${esc(b.sector)}</small><p>${esc(b.text)}</p><span class="go">Run this brief →</span></a>`).join('');watch()});
+// scroll reveals, counters and the chat replay
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);e.target.classList.add('in');
+  e.target.querySelectorAll('[data-count]').forEach(c=>{const n=+c.dataset.count,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900);c.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)});
+  if(e.target.id==='chat')chat()}),{threshold:.25});
+function watch(){document.querySelectorAll('.rv:not(.in)').forEach((e,i)=>{if(!e.style.transitionDelay&&e.parentElement.matches('.flow,.tracks'))e.style.transitionDelay=([...e.parentElement.children].indexOf(e)*90)+'ms';io.observe(e)})}
+watch();
+async function chat(){const ms=[...document.querySelectorAll('#chat .m')], p=document.getElementById('mkp'), b=document.getElementById('mkb');
+  await sleep(500);ms[0].classList.add('in');p.classList.add('in');await sleep(1300);ms[1].classList.add('in');b.classList.add('in');await sleep(1300);
+  ms[2].classList.add('in');p.style.left='40%';await sleep(1100);ms[3].classList.add('in');}
 </script>
 </body></html>

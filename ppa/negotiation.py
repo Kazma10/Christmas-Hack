@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date
 
 from . import agents
-from .matching import screen_offer, term_overlap
+from .matching import load_offers, screen_offer, term_overlap
 from .models import BuyerBrief, ProviderOffer, Terms
 
 
@@ -45,14 +45,24 @@ def negotiate(brief: BuyerBrief, offer: ProviderOffer, transport) -> dict:
         out["transcript"].append(transport.send(sender, recipient, kind, {
             "price": price, "message": message, "author": move["author"]}))
 
-    p = agents.provider_proposal(offer, ctx)
+    # Context injection: each agent sees only public market facts for its own side.
+    others = [o for o in load_offers()
+              if o.id != offer.id and screen_offer(brief, o).status != "rejected"]
+    buyer_market = ("Market context: " + ("other eligible projects publicly ask "
+                    + ", ".join(f"£{o.asking_price:g} ({o.technology}, {o.region})" for o in others[:4]) + "."
+                    if others else "no other project in the catalogue fits this brief."))
+    peers = sorted(o.asking_price for o in load_offers() if o.technology == offer.technology)
+    provider_market = (f"Market context: public asking prices for {offer.technology} in the catalogue run "
+                       f"from £{peers[0]:g} to £{peers[-1]:g}/MWh.")
+
+    p = agents.provider_proposal(offer, ctx, provider_market)
     fix = None
     if p["price"] != offer.asking_price:
         fix = f"opening price fixed at the asking price £{offer.asking_price:g}/MWh."
         out["notes"].append("Validator " + fix)
     say("provider", "buyer", "proposal", p, offer.asking_price, fix)
 
-    b = agents.buyer_response(brief, offer, offer.asking_price, ctx)
+    b = agents.buyer_response(brief, offer, offer.asking_price, ctx, buyer_market)
     final = None
     if b["accept"] and offer.asking_price <= brief.max_price:
         say("buyer", "provider", "accept", b, offer.asking_price)

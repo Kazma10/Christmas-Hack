@@ -17,11 +17,12 @@ from .negotiation import negotiate
 from .onesoul import get_transport, public_events
 from .screening import negotiate_all, results_from, screen_all
 
-app = FastAPI(title="PPA Matchmaker")
+app = FastAPI(title="Greenlight")
 STATIC = Path(__file__).parent / "static"
 INDEX = (STATIC / "index.html").read_text()
 LANDING = (STATIC / "landing.html").read_text()
 BUYERS = json.loads((Path(__file__).parent / "data" / "buyers.json").read_text())
+DEMO_RUN = json.loads((Path(__file__).parent / "data" / "demo_run.json").read_text())
 
 
 class NegotiateRequest(BaseModel):
@@ -75,6 +76,28 @@ def status():
 @app.get("/api/offers")
 def offers():
     return [o.public() for o in load_offers()]
+
+
+@app.post("/api/demo/screen")
+def demo_screen():
+    """Guided demo: replay a recorded run of the demo brief. No Modal or Claude calls, so no rate limit."""
+    return {**DEMO_RUN["screen"], "recorded": True}
+
+
+@app.post("/api/demo/negotiate_all")
+def demo_negotiate_all():
+    """Guided demo: replay the recorded negotiations; approvals on the resulting deals are live."""
+    outcomes = [{**o, "deal_state": deals.create(o["terms"]) if o["deal"] else None}
+                for o in DEMO_RUN["negotiate_all"]["outcomes"]]
+    return {**DEMO_RUN["negotiate_all"], "outcomes": outcomes, "recorded": True}
+
+
+@app.post("/api/warm")
+def warm():
+    """Called on page load so the first screening does not wait for Modal cold starts."""
+    from . import screening
+
+    return {"warmed": screening.warm(len(load_offers()))}
 
 
 @app.post("/api/screen", dependencies=[Depends(claude_budget)])
