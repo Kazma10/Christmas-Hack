@@ -49,6 +49,7 @@ def test_validator_overrides_rogue_agents(monkeypatch):
     out = negotiate(DEMO_BRIEF, OFFERS["fenland-solar"], LocalAdapter())
     assert out["deal"] and out["terms"]["price"] == 80
     assert any("capped" in n for n in out["notes"])
+    assert "Validator override: counteroffer is £80/MWh" in out["transcript"][1]["message"]
     assert all(c["ok"] for c in out["checks"])
     assert out["transcript"][0]["author"].startswith("anthropic:")
 
@@ -63,6 +64,7 @@ def test_provider_cannot_accept_below_floor(monkeypatch):
     monkeypatch.setattr(agents, "_ask", lambda s, p: next(replies))
     out = negotiate(DEMO_BRIEF, OFFERS["fenland-solar"], LocalAdapter())
     assert not out["deal"] and any("below its floor" in n for n in out["notes"])
+    assert "Validator override: declined" in out["transcript"][-1]["message"]
 
 
 def test_dual_approval_gate():

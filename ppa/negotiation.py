@@ -40,14 +40,17 @@ def negotiate(brief: BuyerBrief, offer: ProviderOffer, transport) -> dict:
     start: date = max(brief.start_earliest, offer.earliest_start)
     ctx = f"Terms: {brief.annual_mwh:,.0f} MWh/yr for {term_years} years starting {start}."
 
-    def say(sender, recipient, kind, move, price):
+    def say(sender, recipient, kind, move, price, override=None):
+        message = move["message"] + (f" [Validator override: {override}]" if override else "")
         out["transcript"].append(transport.send(sender, recipient, kind, {
-            "price": price, "message": move["message"], "author": move["author"]}))
+            "price": price, "message": message, "author": move["author"]}))
 
     p = agents.provider_proposal(offer, ctx)
+    fix = None
     if p["price"] != offer.asking_price:
-        out["notes"].append(f"Validator fixed the opening price at the asking price £{offer.asking_price:g}.")
-    say("provider", "buyer", "proposal", p, offer.asking_price)
+        fix = f"opening price fixed at the asking price £{offer.asking_price:g}/MWh."
+        out["notes"].append("Validator " + fix)
+    say("provider", "buyer", "proposal", p, offer.asking_price, fix)
 
     b = agents.buyer_response(brief, offer, offer.asking_price, ctx)
     final = None
@@ -63,14 +66,17 @@ def negotiate(brief: BuyerBrief, offer: ProviderOffer, transport) -> dict:
             out["notes"].append(f"Validator capped the counteroffer at the £{brief.max_price:g} ceiling.")
             counter = brief.max_price
         counter = round(min(counter, offer.asking_price), 2)
-        say("buyer", "provider", "counteroffer", b, counter)
+        fix = f"counteroffer is £{counter:g}/MWh." if counter != b["price"] or b["accept"] else None
+        say("buyer", "provider", "counteroffer", b, counter, fix)
         out["counteroffers"] = 1
 
         d = agents.provider_decision(offer, counter, ctx)
+        fix = None
         if d["accept"] and counter < offer.price_floor:
             out["notes"].append("Validator blocked the provider agent accepting below its floor.")
-            d = {**d, "accept": False, "message": d["message"] + " [overridden: below floor]"}
-        say("provider", "buyer", "accept" if d["accept"] else "decline", d, counter)
+            d = {**d, "accept": False}
+            fix = "declined, the price is below the provider's floor."
+        say("provider", "buyer", "accept" if d["accept"] else "decline", d, counter, fix)
         if d["accept"]:
             final = counter
 
