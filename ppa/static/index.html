@@ -163,11 +163,11 @@ function fill(d){const f=$('brief');for(const [k,v] of Object.entries(d)) if(f[k
 $('nlgo').onclick=async()=>{const text=$('nltext').value.trim();if(text.length<3)return;$('nlgo').disabled=true;$('nlmsg').innerHTML='<span class="spin"></span>Claude is reading your brief…';
   try{const r=await api('/api/parse_brief',{text});fill(r.brief);$('nlmsg').textContent='Filled by Claude. Check it, then screen offers.';}
   catch(e){$('nlmsg').textContent=e.message}finally{$('nlgo').disabled=false}};
-const fmtDate=s=>new Date(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const fmtDate=(s,tz)=>new Date(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:tz||'Europe/London'});
 async function soulEvents(){const el=$('soul');if(!el)return;
   try{const r=await api('/api/onesoul/events');const up=r.upcoming.length, list=up?r.upcoming:r.recent;
     el.innerHTML=`<h3>Meet in person at a 1soul event</h3><div class="src">Live from ${esc(r.source)}. ${up?'Upcoming public events:':'No upcoming public events listed right now; most recent:'}</div>`
-      +list.map(e=>`<div class="ev"><div><a href="${esc(e.external_url||'#')}" target="_blank" rel="noopener">${esc(e.title)}</a><br><small>${esc(e.location_label||'')}</small></div><small>${fmtDate(e.starts_at)}</small></div>`).join('');}
+      +list.map(e=>`<div class="ev"><div><a href="${esc(e.external_url||'#')}" target="_blank" rel="noopener">${esc(e.title)}</a><br><small>${esc(e.location_label||'')}</small></div><small>${fmtDate(e.starts_at,e.timezone)}</small></div>`).join('');}
   catch(e){el.innerHTML=`<div class="src">1soul events unavailable: ${esc(e.message)}</div>`}}
 const step=(id,on)=>$(id).classList.toggle('done',on);
 function resetBelow(){$('nego').innerHTML='<div class="empty">Pick an eligible offer above.</div>';$('negmeta').textContent='';

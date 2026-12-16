@@ -51,7 +51,7 @@ def public_events(now: datetime | None = None) -> dict:
     if not _cache or time.time() - _cache["at"] > 600:
         _cache.update(at=time.time(), events=_fetch_events())
     now = now or datetime.now(timezone.utc)
-    keep = ("title", "tagline", "event_type", "starts_at", "location_label", "external_url")
+    keep = ("title", "tagline", "event_type", "starts_at", "timezone", "location_label", "external_url")
     events = sorted((e for e in _cache["events"] if e.get("status") == "active"), key=lambda e: e["starts_at"])
     upcoming = [e for e in events if datetime.fromisoformat(e["starts_at"]) > now]
     past = [e for e in events if datetime.fromisoformat(e["starts_at"]) <= now]
