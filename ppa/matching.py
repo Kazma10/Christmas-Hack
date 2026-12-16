@@ -70,7 +70,8 @@ def _factors(brief, offer, overlap, techs) -> list[Factor]:
         price_pts = 30 + min(10.0, headroom * 100)
         price_detail = f"£{ceiling - offer.asking_price:g}/MWh below ceiling"
     elif offer.price_floor <= ceiling:
-        price_pts = 10 + 15 * (ceiling - offer.price_floor) / (offer.asking_price - offer.price_floor)
+        # Uses public values only, so the score never leaks the confidential floor.
+        price_pts = max(0.0, 25 - 100 * (offer.asking_price - ceiling) / ceiling)
         price_detail = f"£{offer.asking_price - ceiling:g}/MWh above ceiling, negotiable"
     else:
         price_pts, price_detail = 0.0, "floor above ceiling"
