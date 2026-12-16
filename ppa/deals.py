@@ -12,6 +12,9 @@ _deals: dict[str, dict] = {}
 _lock = threading.Lock()
 
 
+MAX_DEALS = 2000
+
+
 class ApprovalError(Exception):
     pass
 
@@ -25,6 +28,8 @@ def create(terms: dict) -> dict:
             "approvals": {p: None for p in PARTIES}}
     with _lock:
         _deals[deal["id"]] = deal
+        while len(_deals) > MAX_DEALS:  # demo store: drop the oldest so memory stays bounded
+            del _deals[next(iter(_deals))]
     return view(deal["id"])
 
 
