@@ -125,7 +125,7 @@ a.btn{display:inline-block;font-weight:600;font-size:13.5px;border-radius:8px;ba
     <textarea id="nltext" placeholder="e.g. We run a London data centre and need about 12 GWh a year, ideally solar, England only, under £75/MWh, 8-12 years from 2028."></textarea></label>
     <div class="row"><button type="button" id="nlgo">Fill brief with Claude</button><span id="nlmsg"></span></div></div>
   <form id="brief">
-    <label>Annual demand (MWh)<input name="annual_mwh" type="number" min="1" required></label>
+    <label>Annual demand (MWh)<input name="annual_mwh" type="number" min="1" step="any" required></label>
     <label>Delivery region<select name="region"><option>GB</option><option>England</option><option>Scotland</option><option>Wales</option></select></label>
     <label class="full">Technologies (most preferred first)<input name="technologies" placeholder="wind, solar" required></label>
     <label>Price ceiling (£/MWh)<input name="max_price" type="number" step="0.01" min="0.01" required></label>
