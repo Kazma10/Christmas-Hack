@@ -214,7 +214,8 @@ async function negAll(){resetBelow();sel(null);
 async function openRun(i){document.querySelectorAll('.run').forEach((el,j)=>el.classList.toggle('sel',j===i));sel(RUNS[i].offer_id);
   $('runview').innerHTML='';await showNeg(RUNS[i],$('runview'),false);
   $('negmeta').textContent=`${RUNS.length} negotiations in parallel · showing ${RUNS[i].project}`;}
-async function approve(party){try{deal=await api(`/api/deals/${deal.id}/approve`,{party,terms_hash:deal.terms_hash});renderDeal();}catch(e){alert(e.message)}}
+async function approve(party){try{deal=await api(`/api/deals/${deal.id}/approve`,{party,terms_hash:deal.terms_hash});
+  for(const o of RUNS) if(o.deal_state&&o.deal_state.id===deal.id) o.deal_state=deal;renderDeal();}catch(e){alert(e.message)}}
 function party(p,name,ok){return `<div class="party ${p} ${ok?'ok':''}"><div class="av">${name[0]}</div><div><div class="who">${name}</div><div class="st">${ok?'Approved':'Awaiting approval'}</div></div>
   ${ok?'':`<button class="ghost" onclick="approve('${p}')">Approve as ${p}</button>`}</div>`;}
 function renderDeal(){if(!deal){$('approval').innerHTML='<div class="empty">No agreed terms yet.</div>';return}const t=deal.terms,a=deal.approvals;

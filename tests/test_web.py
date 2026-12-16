@@ -46,4 +46,4 @@ def test_meet_reason_parallel_negotiations_and_invite(monkeypatch):
     ics = c.get(f"/api/deals/{d['id']}/invite.ics")
     assert ics.status_code == 200 and ics.headers["content-type"].startswith("text/calendar")
     body = ics.text.replace("\r\n ", "")
-    assert "BEGIN:VEVENT" in body and "T100000Z" in body and "Fenland" in body
+    assert "BEGIN:VEVENT" in body and "ORGANIZER" in body and "T100000Z" in body and "Fenland" in body
