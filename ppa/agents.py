@@ -28,7 +28,7 @@ def anthropic_enabled() -> bool:
 
 
 def model_name() -> str:
-    return os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5")
+    return os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 
 
 def _ask(system: str, prompt: str) -> dict:
@@ -39,8 +39,8 @@ def _ask(system: str, prompt: str) -> dict:
         max_tokens=400,
         system=system,
         tools=[{"name": "respond", "description": "Send your negotiation move", "input_schema": SCHEMA}],
-        tool_choice={"type": "tool", "name": "respond"},
-        messages=[{"role": "user", "content": prompt}],
+        tool_choice={"type": "auto"},  # newer models reject forced tool_choice
+        messages=[{"role": "user", "content": prompt + " Reply only by calling the respond tool."}],
     )
     block = next(b for b in resp.content if b.type == "tool_use")
     return dict(block.input)

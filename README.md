@@ -29,7 +29,7 @@ After `modal deploy`, a local `fastapi dev ppa/web.py` (with `PPA_SCREENING=auto
 | Env var | Meaning |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Enables Claude for agent messages. Unset → deterministic fallback, labelled. |
-| `ANTHROPIC_MODEL` | Default `claude-sonnet-4-5`. |
+| `ANTHROPIC_MODEL` | Default `claude-sonnet-5-5`. |
 | `PPA_SCREENING` | `auto` (Modal if deployed, else local), `local`, or `modal` (fail instead of falling back). |
 | `PPA_NO_ANTHROPIC` | Set at `modal deploy` time to skip the `anthropic` Modal secret. |
 
