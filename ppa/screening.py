@@ -44,6 +44,13 @@ def negotiate_job(brief: dict, offer: dict) -> dict:
 
 
 def _fan_out(name: str, override, job, brief: BuyerBrief, offers: list[ProviderOffer], timeout: int) -> dict:
+    t0 = time.perf_counter()
+    run = _fan_out_inner(name, override, job, brief, offers, timeout)
+    run["wall_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+    return run
+
+
+def _fan_out_inner(name: str, override, job, brief: BuyerBrief, offers: list[ProviderOffer], timeout: int) -> dict:
     b = brief.model_dump(mode="json")
     os_ = [o.model_dump(mode="json") for o in offers]
     mode = os.environ.get("PPA_SCREENING", "auto")

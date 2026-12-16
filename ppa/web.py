@@ -62,7 +62,7 @@ def screen(brief: BuyerBrief):
     run = screen_all(brief, load_offers())
     ranked = rank(results_from(run))
     jobs = {j["offer_id"]: j for j in run["jobs"]}
-    return {"executor": run["executor"], "note": run["note"],
+    return {"executor": run["executor"], "note": run["note"], "wall_ms": run["wall_ms"],
             "results": [{**r.model_dump(mode="json"), "meet": jobs[r.offer_id]["meet"],
                          "job": {k: jobs[r.offer_id][k] for k in ("call_id", "task_id", "elapsed_ms")}}
                         for r in ranked]}
@@ -86,7 +86,7 @@ def negotiate_all_route(req: NegotiateAllRequest):
     for j in run["jobs"]:
         j["deal_state"] = deals.create(j["terms"]) if j["deal"] else None
         outcomes.append(j)
-    return {"executor": run["executor"], "note": run["note"], "outcomes": outcomes}
+    return {"executor": run["executor"], "note": run["note"], "wall_ms": run["wall_ms"], "outcomes": outcomes}
 
 
 @app.post("/api/deals/{deal_id}/approve")
