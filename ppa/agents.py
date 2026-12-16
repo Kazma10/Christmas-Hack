@@ -95,7 +95,7 @@ def provider_decision(offer, counter: float, terms_ctx: str) -> dict:
 MATCH_SYSTEM = (
     "You are a matchmaker agent for a synthetic renewable PPA hackathon demo. In one or two short sentences, "
     "tell the buyer and the provider the most compelling reason they should meet. Use only the facts given. "
-    "Never mention or guess a provider price floor.")
+    "Never mention or guess a provider price floor. Plain text only: no markdown, labels or bullet points.")
 
 
 def meet_reason(brief: dict, offer: dict, result: dict) -> dict:
@@ -119,7 +119,7 @@ def meet_reason(brief: dict, offer: dict, result: dict) -> dict:
         resp = anthropic.Anthropic().messages.create(
             model=model_name(), max_tokens=1024, system=MATCH_SYSTEM,
             messages=[{"role": "user", "content": prompt}])
-        text = "".join(b.text for b in resp.content if b.type == "text").strip()
+        text = "".join(b.text for b in resp.content if b.type == "text").replace("**", "").strip()
         if not text or resp.stop_reason != "end_turn":
             return {"text": fallback, "author": f"rules (Anthropic reply incomplete: {resp.stop_reason})"}
         return {"text": text, "author": f"anthropic:{model_name()}"}
