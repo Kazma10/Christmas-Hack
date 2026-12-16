@@ -95,6 +95,15 @@ details.rej summary::-webkit-details-marker{display:none}details.rej[open] summa
 .err{color:var(--red);font-size:13px}
 .spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:s .7s linear infinite;display:inline-block;vertical-align:-2px;margin-right:8px}
 @keyframes s{to{transform:rotate(360deg)}}
+.meet{margin-top:12px;font-size:13px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.meet b{white-space:nowrap}.meet .ai{flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;font-size:13px;color:var(--ink2)}
+.runs{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.run{display:grid;grid-template-columns:1.4fr 1fr 1.6fr auto;gap:12px;align-items:center;padding:10px 14px;font-size:13px;border-bottom:1px solid var(--line2)}.run:last-child{border-bottom:0}
+.run.sel{background:var(--bg)}.run .ok{color:var(--green);font-weight:600}.run .no{color:var(--red);font-weight:600}
+@media(max-width:700px){.run{grid-template-columns:1fr 1fr}}
+a.btn{display:inline-block;font-weight:600;font-size:13.5px;border-radius:8px;background:var(--ink);color:#fff;padding:10px 14px;text-decoration:none}
+.book{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--ink3)}
 </style></head><body>
 <header><div class="hwrap">
   <div class="brand">PPA Matchmaker<span>Buyer agent → provider agents → parallel screening on Modal → one bounded counteroffer → dual approval</span></div>
@@ -150,6 +159,7 @@ $('brief').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
     const n=st=>r.results.filter(x=>x.status===st).length, ok=r.results.filter(x=>x.status!=='rejected'), rej=r.results.filter(x=>x.status==='rejected');
     $('results').innerHTML=`<div class="summary"><div class="stat">Executor <b>${esc(r.executor)}</b></div><div class="stat"><b>${n('direct_fit')}</b> direct fit</div>
       <div class="stat"><b>${n('negotiable')}</b> negotiable</div><div class="stat"><b>${n('rejected')}</b> rejected</div></div>`
+      +(ok.length>1?`<div class="bar"><span>Run every eligible negotiation at once, one Modal job per offer.</span><button onclick="negAll()">Negotiate all in parallel</button></div>`:'')
       +(ok.length?ok.map(card).join(''):'<div class="empty">No eligible offers for this brief.</div>')
       +(rej.length?`<details class="rej"><summary><span>${rej.length} rejected offers</span><span class="meta">Show reasons</span></summary>${rej.map(row).join('')}</details>`:'');
     step('s2',true);}
@@ -161,6 +171,7 @@ function card(r){return `<div class="offer" id="o-${r.offer_id}"><div class="oto
     <div><div class="otitle">${esc(r.project)}</div><span class="badge ${r.status}">${LABEL[r.status]}</span></div>
     <div class="act"><button onclick="neg('${r.offer_id}')">Negotiate</button></div></div>
   <ul class="why">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${r.meet?(()=>{const [ai,full,c]=who(r.meet.author);return `<div class="meet"><span class="ai ${c}" title="${esc(full)}">${ai}</span><div><b>Why you should meet:</b> ${esc(r.meet.text)}</div></div>`})():''}
   <div class="factors">${r.factors.map(f=>`<div class="f"><div class="t"><span>${esc(f.name)}</span><span>${f.points}/${f.max_points}</span></div>
     <div class="track"><span style="width:${f.points/f.max_points*100}%"></span></div>${esc(f.detail)}</div>`).join('')}</div>
   <div class="job mono">job ${esc(r.job.call_id||'local thread')} · task ${esc(r.job.task_id||'n/a')} · ${r.job.elapsed_ms} ms</div></div>`;}
@@ -170,18 +181,37 @@ function msg(m){const [ai,full,c]=who(m.author),name=m.from==='buyer'?'Buyer age
   return `<div class="m ${m.from}"><div class="mh"><div class="av">${m.from==='buyer'?'B':'P'}</div><span class="who">${name}</span><span class="ai ${c}" title="${esc(full)}">${ai}</span></div>
     <div class="bubble">${esc(m.message)}</div>
     <div class="mf"><span class="price">£${m.price}/MWh</span>·<span class="kind">${esc(m.kind)}</span>·<span>via ${esc(m.channel)}</span></div></div>`;}
-async function neg(id){document.querySelectorAll('.offer').forEach(o=>o.classList.toggle('sel',o.id==='o-'+id));resetBelow();
+function sel(id){document.querySelectorAll('.offer').forEach(o=>o.classList.toggle('sel',o.id==='o-'+id));}
+async function neg(id){sel(id);resetBelow();
   $('nego').innerHTML='<div class="thread"><div class="typing"><span></span><span></span><span></span></div></div><p class="meta">Buyer and provider agents are negotiating…</p>';
-  try{const n=await api('/api/negotiate',{brief,offer_id:id});
-    $('negmeta').textContent=`${n.counteroffers}/1 counteroffer · ${n.transport}`;
-    const th=document.createElement('div');th.className='thread';$('nego').innerHTML='';$('nego').appendChild(th);
-    for(const m of n.transcript){th.insertAdjacentHTML('beforeend','<div class="typing"><span></span><span></span><span></span></div>');await sleep(450);
-      th.lastElementChild.remove();th.insertAdjacentHTML('beforeend',msg(m));}
-    $('nego').insertAdjacentHTML('beforeend',n.notes.map(x=>`<div class="note">${esc(x)}</div>`).join('')
-      +(n.checks.length?'<div class="checks">'+n.checks.map(c=>`<div class="ck ${c.ok?'ok':'bad'}"><span class="i">${c.ok?'✓':'✗'}</span><div>${esc(c.name)}<div class="d">${esc(c.detail)}</div></div></div>`).join('')+'</div>':'')
-      +`<div class="outcome">${n.deal?'Proposed terms ready for approval.':esc(n.reason)}</div>`);
-    step('s3',true);deal=n.deal_state;renderDeal();}
+  try{const n=await api('/api/negotiate',{brief,offer_id:id});$('nego').innerHTML='';await showNeg(n,$('nego'),true);}
   catch(err){$('nego').innerHTML=`<p class="err">${esc(err.message)}</p>`}}
+async function showNeg(n,box,animate){
+  $('negmeta').textContent=`${n.counteroffers}/1 counteroffer · ${n.transport}`;
+  const th=document.createElement('div');th.className='thread';box.appendChild(th);
+  for(const m of n.transcript){if(animate){th.insertAdjacentHTML('beforeend','<div class="typing"><span></span><span></span><span></span></div>');await sleep(450);
+    th.lastElementChild.remove();}th.insertAdjacentHTML('beforeend',msg(m));}
+  box.insertAdjacentHTML('beforeend',n.notes.map(x=>`<div class="note">${esc(x)}</div>`).join('')
+    +(n.checks.length?'<div class="checks">'+n.checks.map(c=>`<div class="ck ${c.ok?'ok':'bad'}"><span class="i">${c.ok?'✓':'✗'}</span><div>${esc(c.name)}<div class="d">${esc(c.detail)}</div></div></div>`).join('')+'</div>':'')
+    +`<div class="outcome">${n.deal?'Proposed terms ready for approval.':esc(n.reason)}</div>`);
+  step('s3',true);deal=n.deal_state;renderDeal();}
+let RUNS=[];
+async function negAll(){resetBelow();sel(null);
+  $('nego').innerHTML='<div class="empty"><span class="spin"></span>Running every eligible negotiation in parallel…</div>';
+  try{const r=await api('/api/negotiate_all',{brief});RUNS=r.outcomes;
+    $('negmeta').textContent=`${RUNS.length} negotiations · ${r.executor==='modal'?'parallel Modal jobs':'local fallback'}`;
+    const claude=RUNS.flatMap(o=>o.transcript).filter(m=>/^anthropic:/.test(m.author)).length, total=RUNS.flatMap(o=>o.transcript).length;
+    $('nego').innerHTML=`<div class="summary"><div class="stat">Executor <b>${esc(r.executor)}</b></div><div class="stat"><b>${RUNS.filter(o=>o.deal).length}</b> deals</div>
+      <div class="stat"><b>${claude}/${total}</b> messages by Claude</div></div>
+      <div class="runs">${RUNS.map((o,i)=>`<div class="run" id="run-${i}"><b>${esc(o.project)}</b>
+        <span class="${o.deal?'ok':'no'}">${o.deal?`Deal at £${o.terms.price}/MWh`:'No deal'}</span>
+        <span class="mono meta">${esc(o.call_id||'local thread')} · ${Math.round(o.elapsed_ms)} ms</span>
+        <button class="ghost" onclick="openRun(${i})">View</button></div>`).join('')}</div><div id="runview"></div>`;
+    const best=RUNS.reduce((b,o,i)=>o.deal&&(b<0||o.terms.price<RUNS[b].terms.price)?i:b,-1);openRun(best<0?0:best);}
+  catch(err){$('nego').innerHTML=`<p class="err">${esc(err.message)}</p>`}}
+async function openRun(i){document.querySelectorAll('.run').forEach((el,j)=>el.classList.toggle('sel',j===i));sel(RUNS[i].offer_id);
+  $('runview').innerHTML='';await showNeg(RUNS[i],$('runview'),false);
+  $('negmeta').textContent=`${RUNS.length} negotiations in parallel · showing ${RUNS[i].project}`;}
 async function approve(party){try{deal=await api(`/api/deals/${deal.id}/approve`,{party,terms_hash:deal.terms_hash});renderDeal();}catch(e){alert(e.message)}}
 function party(p,name,ok){return `<div class="party ${p} ${ok?'ok':''}"><div class="av">${name[0]}</div><div><div class="who">${name}</div><div class="st">${ok?'Approved':'Awaiting approval'}</div></div>
   ${ok?'':`<button class="ghost" onclick="approve('${p}')">Approve as ${p}</button>`}</div>`;}
@@ -190,6 +220,7 @@ function renderDeal(){if(!deal){$('approval').innerHTML='<div class="empty">No a
     <div><small>Volume</small><b>${t.annual_mwh.toLocaleString()} MWh/yr</b></div><div><small>Term</small><b>${t.term_years} years</b></div><div><small>Start</small><b>${t.start_date}</b></div></div>
   <div class="hash mono" style="margin-top:8px">Terms hash ${deal.terms_hash}</div>
   <div class="parties">${party('buyer','Buyer',a.buyer)}${party('provider','Provider',a.provider)}</div>
-  ${deal.term_sheet?`<div class="sheet mono">${esc(deal.term_sheet)}</div>`:`<div class="lock">Simulated term sheet stays locked until both parties approve these identical terms.</div>`}`;
+  ${deal.term_sheet?`<div class="sheet mono">${esc(deal.term_sheet)}</div><div class="book"><a class="btn" href="/api/deals/${deal.id}/invite.ics" download>Book intro call</a>
+    <span>Downloads a calendar invite (.ics) for a 30-min buyer–provider call, next weekday 10:00 UTC. Not sent via 1soul.</span></div>`:`<div class="lock">Simulated term sheet stays locked until both parties approve these identical terms.</div>`}`;
   step('s4',!!deal.term_sheet);}
 </script></body></html>

@@ -5,6 +5,7 @@ import hashlib
 import json
 import threading
 import uuid
+from datetime import datetime, time, timedelta, timezone
 
 PARTIES = ("buyer", "provider")
 _deals: dict[str, dict] = {}
@@ -61,3 +62,34 @@ def term_sheet(t: dict) -> str:
         "",
         "Approved by: buyer (demo) and provider (demo).",
     ])
+
+
+def _ics_text(s: str) -> str:
+    return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def _fold(line: str) -> str:
+    return "\r\n ".join(line[i:i + 60] for i in range(0, len(line), 60))
+
+
+def invite_ics(deal_id: str, now: datetime | None = None) -> str:
+    """30-minute buyer-provider intro call, next weekday 10:00 UTC. Only after both parties approve."""
+    deal = view(deal_id)
+    if not deal["term_sheet"]:
+        raise ApprovalError("both parties must approve the terms before booking an intro call")
+    t = deal["terms"]
+    now = now or datetime.now(timezone.utc)
+    day = now.date() + timedelta(days=1)
+    while day.weekday() >= 5:
+        day += timedelta(days=1)
+    start = datetime.combine(day, time(10), timezone.utc)
+    fmt = "%Y%m%dT%H%M%SZ"
+    desc = (f"Intro call to discuss the simulated, non-binding PPA terms agreed by the buyer and provider agents: "
+            f"{t['project']}, £{t['price']:g}/MWh, {t['annual_mwh']:,.0f} MWh/yr, {t['term_years']} years from "
+            f"{t['start_date']}. Terms hash {deal['terms_hash']}. Synthetic demo data; not a contract.")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//PPA Matchmaker//hackathon demo//EN", "METHOD:PUBLISH",
+             "BEGIN:VEVENT", f"UID:{deal_id}@ppa-matchmaker.demo", f"DTSTAMP:{now.strftime(fmt)}",
+             f"DTSTART:{start.strftime(fmt)}", f"DTEND:{(start + timedelta(minutes=30)).strftime(fmt)}",
+             f"SUMMARY:{_ics_text('PPA intro call: buyer x ' + t['project'])}",
+             f"DESCRIPTION:{_ics_text(desc)}", "END:VEVENT", "END:VCALENDAR"]
+    return "\r\n".join(_fold(line) for line in lines) + "\r\n"

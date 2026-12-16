@@ -5,15 +5,15 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel
 
 from . import agents, deals
-from .matching import load_offers, rank
+from .matching import load_offers, rank, screen_offer
 from .models import DEMO_BRIEF, BuyerBrief
 from .negotiation import negotiate
 from .onesoul import get_transport
-from .screening import results_from, screen_all
+from .screening import negotiate_all, results_from, screen_all
 
 app = FastAPI(title="PPA Matchmaker")
 INDEX = (Path(__file__).parent / "static" / "index.html").read_text()
@@ -22,6 +22,10 @@ INDEX = (Path(__file__).parent / "static" / "index.html").read_text()
 class NegotiateRequest(BaseModel):
     brief: BuyerBrief
     offer_id: str
+
+
+class NegotiateAllRequest(BaseModel):
+    brief: BuyerBrief
 
 
 class ApproveRequest(BaseModel):
@@ -57,9 +61,11 @@ def offers():
 def screen(brief: BuyerBrief):
     run = screen_all(brief, load_offers())
     ranked = rank(results_from(run))
-    jobs = {j["offer_id"]: {k: j[k] for k in ("call_id", "task_id", "elapsed_ms")} for j in run["jobs"]}
+    jobs = {j["offer_id"]: j for j in run["jobs"]}
     return {"executor": run["executor"], "note": run["note"],
-            "results": [{**r.model_dump(mode="json"), "job": jobs[r.offer_id]} for r in ranked]}
+            "results": [{**r.model_dump(mode="json"), "meet": jobs[r.offer_id]["meet"],
+                         "job": {k: jobs[r.offer_id][k] for k in ("call_id", "task_id", "elapsed_ms")}}
+                        for r in ranked]}
 
 
 @app.post("/api/negotiate")
@@ -70,6 +76,17 @@ def negotiate_route(req: NegotiateRequest):
     out = negotiate(req.brief, offer, get_transport())
     out["deal_state"] = deals.create(out["terms"]) if out["deal"] else None
     return out
+
+
+@app.post("/api/negotiate_all")
+def negotiate_all_route(req: NegotiateAllRequest):
+    eligible = [o for o in load_offers() if screen_offer(req.brief, o).status != "rejected"]
+    run = negotiate_all(req.brief, eligible)
+    outcomes = []
+    for j in run["jobs"]:
+        j["deal_state"] = deals.create(j["terms"]) if j["deal"] else None
+        outcomes.append(j)
+    return {"executor": run["executor"], "note": run["note"], "outcomes": outcomes}
 
 
 @app.post("/api/deals/{deal_id}/approve")
@@ -88,3 +105,15 @@ def get_deal(deal_id: str):
         return deals.view(deal_id)
     except KeyError:
         raise HTTPException(404, "Unknown deal")
+
+
+@app.get("/api/deals/{deal_id}/invite.ics")
+def invite(deal_id: str):
+    try:
+        ics = deals.invite_ics(deal_id)
+    except KeyError:
+        raise HTTPException(404, "Unknown deal")
+    except deals.ApprovalError as e:
+        raise HTTPException(409, str(e))
+    return Response(ics, media_type="text/calendar",
+                    headers={"Content-Disposition": f'attachment; filename="ppa-intro-{deal_id}.ics"'})

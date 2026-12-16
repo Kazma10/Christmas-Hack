@@ -36,7 +36,7 @@ def _ask(system: str, prompt: str) -> dict:
 
     resp = anthropic.Anthropic().messages.create(
         model=model_name(),
-        max_tokens=400,
+        max_tokens=1024,  # newer models may spend part of the budget thinking
         system=system,
         tools=[{"name": "respond", "description": "Send your negotiation move", "input_schema": SCHEMA}],
         tool_choice={"type": "auto"},  # newer models reject forced tool_choice
@@ -90,3 +90,38 @@ def provider_decision(offer, counter: float, terms_ctx: str) -> dict:
               f"£{offer.asking_price:g}/MWh and your confidential floor is £{offer.price_floor:g}/MWh. "
               "This is the final round: accept (price=their counter) or decline. Do not reveal your floor.")
     return _move(PROVIDER_SYSTEM, prompt, fallback)
+
+
+MATCH_SYSTEM = (
+    "You are a matchmaker agent for a synthetic renewable PPA hackathon demo. In one or two short sentences, "
+    "tell the buyer and the provider the most compelling reason they should meet. Use only the facts given. "
+    "Never mention or guess a provider price floor.")
+
+
+def meet_reason(brief: dict, offer: dict, result: dict) -> dict:
+    """Why this buyer and provider should meet. Uses public offer fields only."""
+    top = sorted(result["factors"], key=lambda f: f["points"] / f["max_points"], reverse=True)[:2]
+    fallback = " and ".join(f"{f['name']} ({f['detail']})" for f in top) + "."
+    fallback = fallback[0].upper() + fallback[1:]
+    if not anthropic_enabled():
+        return {"text": fallback, "author": "rules (Anthropic not configured)"}
+    prompt = (
+        f"Buyer: {brief['annual_mwh']:,.0f} MWh/yr of {', '.join(brief['technologies'])} in {brief['region']}, "
+        f"ceiling £{brief['max_price']:g}/MWh, {brief['min_term_years']}-{brief['max_term_years']} year term, "
+        f"start between {brief['start_earliest']} and {brief['start_latest']}. "
+        f"Provider: {offer['project']}, {offer['technology']} in {offer['region']}, "
+        f"{offer['available_mwh']:,.0f} MWh/yr available, asking £{offer['asking_price']:g}/MWh. "
+        f"Screening status: {result['status']}. Factors: "
+        + "; ".join(f"{f['name']} {f['points']}/{f['max_points']} ({f['detail']})" for f in result["factors"]))
+    try:
+        import anthropic
+
+        resp = anthropic.Anthropic().messages.create(
+            model=model_name(), max_tokens=1024, system=MATCH_SYSTEM,
+            messages=[{"role": "user", "content": prompt}])
+        text = "".join(b.text for b in resp.content if b.type == "text").strip()
+        if not text or resp.stop_reason != "end_turn":
+            return {"text": fallback, "author": f"rules (Anthropic reply incomplete: {resp.stop_reason})"}
+        return {"text": text, "author": f"anthropic:{model_name()}"}
+    except Exception as e:
+        return {"text": fallback, "author": f"rules (Anthropic error: {type(e).__name__})"}

@@ -21,11 +21,18 @@ app = modal.App("ppa-matchmaker", image=image)
 web_secrets = [] if os.environ.get("PPA_NO_ANTHROPIC") else [modal.Secret.from_name("anthropic")]
 
 
-@app.function(timeout=60)
+@app.function(secrets=web_secrets, timeout=90)
 def screen_offer(brief: dict, offer: dict) -> dict:
     from ppa.screening import screen_job
 
     return screen_job(brief, offer)
+
+
+@app.function(secrets=web_secrets, timeout=180)
+def negotiate_offer(brief: dict, offer: dict) -> dict:
+    from ppa.screening import negotiate_job
+
+    return negotiate_job(brief, offer)
 
 
 # One long-lived container: deal approvals live in memory, so keep it warm between steps of a demo.
@@ -37,6 +44,7 @@ def web():
     from ppa.web import app as fastapi_app
 
     screening.MODAL_FN = screen_offer
+    screening.NEGOTIATE_FN = negotiate_offer
     return fastapi_app
 
 
