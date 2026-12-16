@@ -26,11 +26,11 @@ def validate_terms(brief: BuyerBrief, offer: ProviderOffer, terms: Terms) -> lis
     return [{"name": n, "ok": bool(ok), "detail": d} for n, ok, d in checks]
 
 
-def negotiate(brief: BuyerBrief, offer: ProviderOffer, transport) -> dict:
+def negotiate(brief: BuyerBrief, offer: ProviderOffer, transport, strategy: str = "balanced") -> dict:
     screening = screen_offer(brief, offer)
     out = {"offer_id": offer.id, "project": offer.project, "transport": transport.label,
            "transcript": [], "notes": [], "checks": [], "counteroffers": 0, "deal": False,
-           "terms": None, "reason": None}
+           "terms": None, "reason": None, "strategy": strategy}
     if screening.status == "rejected":
         out["reason"] = "No deal possible: " + " ".join(r for r in screening.reasons if "within" not in r)
         return out
@@ -62,8 +62,13 @@ def negotiate(brief: BuyerBrief, offer: ProviderOffer, transport) -> dict:
         out["notes"].append("Validator " + fix)
     say("provider", "buyer", "proposal", p, offer.asking_price, fix)
 
-    b = agents.buyer_response(brief, offer, offer.asking_price, ctx, buyer_market)
+    b = agents.buyer_response(brief, offer, offer.asking_price, ctx, buyer_market, strategy)
     final = None
+    if strategy == "aggressive" and b["accept"]:
+        out["notes"].append("Validator: the aggressive strategy always counters, so the acceptance became a counteroffer.")
+        price = round(min(offer.asking_price * 0.91, brief.max_price), 2)
+        b = {**b, "accept": False, "price": price, "author": "rules (validator)",
+             "message": f"We are pushing for a sharper price: £{price:g}/MWh on the same terms."}
     if b["accept"] and offer.asking_price <= brief.max_price:
         say("buyer", "provider", "accept", b, offer.asking_price)
         final = offer.asking_price

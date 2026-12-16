@@ -49,7 +49,7 @@ def approve(deal_id: str, party: str, approved_hash: str) -> dict:
 def view(deal_id: str) -> dict:
     deal = _deals[deal_id]
     both = all(deal["approvals"][p] == deal["terms_hash"] for p in PARTIES)
-    return {**{k: deal[k] for k in ("id", "terms", "terms_hash")},
+    return {**{k: deal[k] for k in ("id", "terms", "terms_hash")}, "booking": deal.get("booking"),
             "approvals": {p: deal["approvals"][p] is not None for p in PARTIES},
             "term_sheet": term_sheet(deal["terms"]) if both else None}
 
@@ -77,21 +77,43 @@ def _fold(line: str) -> str:
     return "\r\n ".join(line[i:i + 60] for i in range(0, len(line), 60))
 
 
+def slots(now: datetime | None = None) -> list[datetime]:
+    """Candidate intro-call slots: 10:00 and 14:00 UTC on the next three weekdays."""
+    day, out = (now or datetime.now(timezone.utc)).date(), []
+    while len(out) < 6:
+        day += timedelta(days=1)
+        if day.weekday() < 5:
+            out += [datetime.combine(day, time(h), timezone.utc) for h in (10, 14)]
+    return out
+
+
+def set_booking(deal_id: str, booking: dict) -> dict:
+    """Store the booking agent's choice (slot, agenda, 1soul event). Only after both parties approve."""
+    if not view(deal_id)["term_sheet"]:
+        raise ApprovalError("both parties must approve the terms before booking an intro call")
+    with _lock:
+        _deals[deal_id]["booking"] = booking
+    return view(deal_id)
+
+
 def invite_ics(deal_id: str, now: datetime | None = None) -> str:
-    """30-minute buyer-provider intro call, next weekday 10:00 UTC. Only after both parties approve."""
+    """30-minute buyer-provider intro call at the booked slot (default: next weekday 10:00 UTC).
+    Only after both parties approve."""
     deal = view(deal_id)
     if not deal["term_sheet"]:
         raise ApprovalError("both parties must approve the terms before booking an intro call")
     t = deal["terms"]
     now = now or datetime.now(timezone.utc)
-    day = now.date() + timedelta(days=1)
-    while day.weekday() >= 5:
-        day += timedelta(days=1)
-    start = datetime.combine(day, time(10), timezone.utc)
+    booking = deal["booking"]
+    start = datetime.fromisoformat(booking["start"]) if booking else slots(now)[0]
     fmt = "%Y%m%dT%H%M%SZ"
     desc = (f"Intro call to discuss the simulated, non-binding PPA terms agreed by the buyer and provider agents: "
             f"{t['project']}, £{t['price']:g}/MWh, {t['annual_mwh']:,.0f} MWh/yr, {t['term_years']} years from "
             f"{t['start_date']}. Terms hash {deal['terms_hash']}. Synthetic demo data; not a contract.")
+    if booking:
+        desc += "\n\nAgenda:\n" + "\n".join(f"{i}. {a}" for i, a in enumerate(booking["agenda"], 1))
+        if booking.get("event"):
+            desc += f"\n\nMeet in person: {booking['event']['title']} ({booking['event'].get('location_label') or ''})."
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//PPA Matchmaker//hackathon demo//EN", "METHOD:PUBLISH",
              "BEGIN:VEVENT", f"UID:{deal_id}@ppa-matchmaker.demo", f"DTSTAMP:{now.strftime(fmt)}",
              "ORGANIZER;CN=Greenlight (demo):mailto:noreply@ppa-matchmaker.demo",

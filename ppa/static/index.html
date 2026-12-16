@@ -179,6 +179,23 @@ button,a.btn{border-radius:999px;padding-left:18px;padding-right:18px}
 .auto main button{pointer-events:none}
 #cap small{display:block;margin-top:4px;font-size:12px;opacity:.7}
 @media(min-width:901px){#cap{left:max(24px,calc(50vw - 596px));width:340px;font-size:15px;transform:translateY(140%)}#cap.on{transform:none}}
+body.auto{overflow-x:hidden}body.auto main{transition:transform .9s cubic-bezier(.3,.7,.2,1);will-change:transform}
+#spot{position:fixed;z-index:30;pointer-events:none;border-radius:18px;opacity:0;box-shadow:0 0 0 200vmax rgba(8,16,12,.5),0 0 0 3px var(--volt),0 0 34px 6px rgba(201,242,77,.45)}
+#spot.on{opacity:1}#spot.move{transition:left .55s cubic-bezier(.3,.7,.2,1),top .55s cubic-bezier(.3,.7,.2,1),width .55s cubic-bezier(.3,.7,.2,1),height .55s cubic-bezier(.3,.7,.2,1),opacity .4s}
+#cur{position:fixed;z-index:45;left:60vw;top:60vh;width:26px;height:26px;pointer-events:none;opacity:0;transition:left .75s cubic-bezier(.3,.7,.2,1),top .75s cubic-bezier(.3,.7,.2,1),opacity .3s;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+#cur.on{opacity:1}#cur::after{content:'';position:absolute;left:-14px;top:-14px;width:34px;height:34px;border-radius:50%;border:3px solid var(--volt);opacity:0}
+#cur.click::after{animation:ripple .5s ease-out}@keyframes ripple{from{transform:scale(.3);opacity:1}to{transform:scale(1.9);opacity:0}}
+body.auto .jt:not(.run){animation:jpop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes jpop{from{transform:scale(.82)}to{transform:none}}
+body.auto #cap{z-index:46}
+.tgrid{display:grid;gap:8px;margin:0 0 14px;align-items:stretch}.tgrid .th{font-size:11.5px;font-weight:700;text-transform:capitalize;color:var(--ink2);align-self:end;padding:0 4px}
+.tgrid .tp{font-weight:600;font-size:13px;align-self:center}
+.tc{all:unset;cursor:pointer;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:13px;display:flex;flex-direction:column;gap:2px;animation:in .5s cubic-bezier(.2,.8,.2,1) both;position:relative}
+.tc b{font-size:17px;font-family:var(--disp)}.tc small{color:var(--ink3);font-size:11px}.tc.no{background:var(--bg)}.tc.no b{color:var(--red);font-size:14px}
+.tc.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.tc.win{background:var(--volt);border-color:var(--ink)}.tc.win::after{content:'Winner';position:absolute;right:8px;top:8px;font-size:10.5px;font-weight:700;background:var(--ink);color:var(--volt);border-radius:999px;padding:2px 8px}
+.verdict{margin:0 0 16px}
+.booking{margin-top:14px;border:1px solid var(--ink);border-radius:12px;padding:14px 16px;font-size:13.5px;background:#fff;animation:in .5s cubic-bezier(.2,.8,.2,1) both}
+.booking h3{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:center}.booking ol{margin:8px 0 8px 18px;padding:0}.booking .when{font-family:var(--disp);font-size:18px;font-weight:700}
+.booking .src{font-size:12px;color:var(--ink3)}
 svg.mark{width:30px;height:30px;padding:0;background:none;border-radius:0;box-shadow:none;flex:none}
 </style></head><body>
 <header><div class="hwrap">
@@ -218,6 +235,7 @@ svg.mark{width:30px;height:30px;padding:0;background:none;border-radius:0;box-sh
     <div id="approval"><div class="empty">No agreed terms yet.</div></div></section>
 </div>
 </main>
+<div id="spot"></div><svg id="cur" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="#fff" stroke="#0e1a14" stroke-width="1.6" stroke-linejoin="round"/></svg>
 <div id="cap" role="status"><i></i><span><span id="captext"></span><small>Guided demo: replay of a recorded Modal and Claude run. No live AI calls.</small></span></div>
 <script>
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -239,19 +257,48 @@ const reveal=id=>setTimeout(()=>$(id).scrollIntoView({behavior:'smooth',block:'s
 progress(0);
 let BUYERS=[], capT;
 function say(t){clearTimeout(capT);$('captext').textContent=t;$('cap').classList.toggle('on',!!t);}
-async function autoplay(){if(AUTO||!BUYERS.length)return;AUTO=true;$('auto').disabled=true;document.body.classList.add('auto');
-  try{pickBuyer('datacentre');scrollTo({top:0,behavior:'smooth'});
-    status(S,'Recorded run');say('A buyer describes what they need: a London data centre, 5 GWh a year of wind or solar, at most £80/MWh.');await sleep(3200);
-    say('Every project is screened at the same time, one Modal job each.');await $('brief').onsubmit({preventDefault(){},target:$('brief')});
+const TY=()=>AUTO?1500:450, M=()=>document.querySelector('main'), q=x=>typeof x==='string'?document.querySelector(x):x;
+let spotEl=null;
+function track(){if(!AUTO)return;if(spotEl&&spotEl.isConnected){const r=spotEl.getBoundingClientRect(),p=10,s=$('spot').style;
+    s.left=r.left-p+'px';s.top=r.top-p+'px';s.width=r.width+2*p+'px';s.height=r.height+2*p+'px';$('spot').classList.add('on');}
+  else $('spot').classList.remove('on');requestAnimationFrame(track);}
+// Guided demo camera: scroll the target into view, move the spotlight onto it, then zoom the page in around it.
+async function focus(x,zoom=1){const m=M();if(m.style.transform){m.style.transform='';await sleep(700);}const el=q(x);if(!el)return;
+  el.scrollIntoView({behavior:'smooth',block:el.getBoundingClientRect().height>innerHeight*.7?'start':'center'});await sleep(700);
+  $('spot').classList.add('move');spotEl=el;await sleep(600);$('spot').classList.remove('move');
+  if(zoom>1&&innerWidth>900){const r=el.getBoundingClientRect(),mr=m.getBoundingClientRect();
+    m.style.transformOrigin=`${r.left+r.width/2-mr.left}px ${r.top+r.height/2-mr.top}px`;m.style.transform=`scale(${zoom})`;await sleep(900);}}
+async function point(x){const el=q(x);if(!el)return;const r=el.getBoundingClientRect(),c=$('cur');c.classList.add('on');
+  c.style.left=r.left+r.width/2+'px';c.style.top=r.top+r.height/2+'px';await sleep(850);c.classList.remove('click');void c.offsetWidth;c.classList.add('click');await sleep(450);}
+const until=async f=>{for(let i=0;i<100&&!f();i++)await sleep(100);};
+async function autoplay(){if(AUTO||!BUYERS.length)return;AUTO=true;$('auto').disabled=true;document.body.classList.add('auto');track();
+  try{scrollTo({top:0,behavior:'smooth'});status(S,'Recorded run');
+    say('A buyer describes what they need in one sentence.');await sleep(900);await point('.persona[data-id="datacentre"]');pickBuyer('datacentre');
+    const tx=$('nltext').value;$('nltext').value='';await focus($('nltext'),1.3);
+    for(let i=1;i<=tx.length;i++){$('nltext').value=tx.slice(0,i);$('nltext').scrollTop=1e4;await sleep(14);}
+    say('A London data centre: 5 GWh a year of wind or solar, at most £80/MWh.');await sleep(2600);
+    await focus('#go');await point('#go');say('Every project is screened at the same time, one Modal job each.');
+    const scr=$('brief').onsubmit({preventDefault(){},target:$('brief')});await until(()=>document.querySelector('.jobs'));await focus('.jobs',1.12);await scr;
     const n=document.querySelectorAll('.offer').length;if(!n){say('Screening did not return a shortlist. Try again in a moment.');return}
-    say(`${n} projects fit. Claude explains why each pair should meet; the rest are rejected with reasons.`);await sleep(4000);
-    say('Now a Claude buyer agent negotiates with every provider agent in parallel on Modal.');await negAll();
-    if(!deal){say('No deal was reached this time.');return}
-    say(`${RUNS.filter(o=>o.deal).length} deals agreed. Here ${deal.terms.project.replace(' (synthetic)','')} settles at £${deal.terms.price}/MWh, and a rules validator checked every price.`);await sleep(4000);
-    reveal('sec4');say('Nothing unlocks until both sides approve the same terms. The buyer approves…');await sleep(2200);await approve('buyer');await sleep(1600);
-    say('…and so does the provider.');await sleep(1200);await approve('provider');await sleep(1500);
-    say('Term sheet unlocked. Book the intro call, or meet in person at a live 1soul event.');
-  }finally{AUTO=false;$('auto').disabled=false;document.body.classList.remove('auto');capT=setTimeout(()=>say(''),9000);}}
+    say(`${OFFERS.length} jobs finished in parallel. ${n} projects fit; the rest are rejected with reasons.`);await sleep(3200);
+    say('For each match, Claude explains why these two should meet.');await focus('.offer',1.15);await sleep(4800);
+    say('Now the buyer agent tries 3 strategies against every provider at once: one Claude negotiation per Modal job.');await focus('.bar');await point('#tourbtn');
+    const ng=tourney();await focus('#sec3');await until(()=>document.querySelector('.tgrid'));await focus('.tgrid',1.15);
+    await until(()=>document.querySelector('#runview .thread'));const w=RUNS[document.querySelector('.tc.win')?.dataset.run];
+    if(!w){await ng;say('No deal was reached this time.');return}
+    say(`Pushing hard wins ${w.project.replace(' (synthetic)','')} at £${w.terms.price}/MWh, but loses another provider entirely.`);await sleep(4200);
+    say('A Claude judge explains the trade-off. The winner itself is picked by rule: the cheapest agreed deal.');await focus('.verdict',1.15);await sleep(5200);
+    say('Here is the winning negotiation. Each message is written by Claude.');await focus('#runview .thread',1.12);await ng;await sleep(1500);
+    say(`Agreed at £${deal.terms.price}/MWh, under the buyer's ceiling.`);await focus('#runview .ptrack',1.25);await sleep(3800);
+    say('A rules validator checked every number before anyone can approve.');await focus('#runview .checks',1.2);await sleep(3400);
+    say('Nothing unlocks until both sides approve the same terms. The buyer approves…');await focus('.parties',1.25);await sleep(1200);
+    await point('.party.buyer button');await approve('buyer');spotEl=q('.parties');await sleep(2200);
+    say('…and so does the provider.');await point('.party.provider button');await approve('provider');spotEl=q('.parties');await sleep(1800);
+    say('Both approved: the simulated term sheet unlocks.');await focus('.sheetwrap',1.08);await sleep(3800);
+    say('A booking agent takes it from here.');await focus('.book',1.25);await point('#bookbtn');await book();
+    say(`It picked the slot and wrote an agenda for this deal into the calendar invite${deal.booking?.event?', with a 1soul event to meet at':''}.`);await focus('.booking',1.15);await sleep(5200);
+    say('Live 1soul public events are listed for meeting in person.');await focus('#soul',1.15);await sleep(3500);await focus(null);
+  }finally{AUTO=false;$('auto').disabled=false;document.body.classList.remove('auto');M().style.transform='';spotEl=null;$('spot').classList.remove('on');$('cur').classList.remove('on');capT=setTimeout(()=>say(''),9000);}}
 function pickBuyer(id){const b=BUYERS.find(x=>x.id===id);if(!b)return;fill(b.brief);$('nltext').value=b.text;
   document.querySelectorAll('.persona').forEach(e=>e.classList.toggle('on',e.dataset.id===id));$('nlmsg').textContent=`${b.name}: brief filled from demo data.`;nextUp($('go'));}
 fetch('/api/warm',{method:'POST'}).catch(()=>{});
@@ -278,18 +325,18 @@ $('brief').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
   $('go').disabled=true;resetBelow();step('s2',false);nextUp(null);
   try{OFFERS=OFFERS||await api('/api/offers');
     $('results').innerHTML=`<p class="meta" id="jobmsg"><span class="spin"></span>Fanning out ${OFFERS.length} screening jobs, one per project…</p><div class="jobs">`+OFFERS.map(o=>`<div class="jt run" id="j-${esc(o.id)}"><span class="tech">${esc(o.technology)} · ${esc(o.region)}</span><b>${esc(o.project.replace(' (synthetic)',''))}</b><small>screening…</small></div>`).join('')+'</div><div id="shortlist"></div>';
-    reveal('sec2');const r=AUTO?(await sleep(1600),await api('/api/demo/screen',{})):await api('/api/screen',brief);
+    reveal('sec2');const r=AUTO?(await sleep(2600),await api('/api/demo/screen',{})):await api('/api/screen',brief);
     for(const x of OFFERS.map(o=>r.results.find(y=>y.offer_id===o.id)).filter(Boolean)){const t=$('j-'+x.offer_id);t.className='jt '+x.status;
-      t.querySelector('small').textContent=`${LABEL[x.status]} · ${(x.job.elapsed_ms/1000).toFixed(1)}s`;await sleep(30);}
+      t.querySelector('small').textContent=`${LABEL[x.status]} · ${(x.job.elapsed_ms/1000).toFixed(1)}s`;await sleep(AUTO?150:30);}
     $('jobmsg').textContent=`${r.results.length} jobs finished. ${r.recorded?'Replay of a recorded Modal run: each tile was one Modal function call.':r.executor==='modal'?'Each tile is one Modal function call.':'Ran on the local fallback.'}`;await sleep(150);status(S,r.recorded?'Recorded run':r.executor==='modal'?'Live Modal: '+r.note:r.note);
     $('exec').textContent=`${r.results.length} independent ${r.executor==='modal'?'Modal':'local'} jobs${r.recorded?' · recorded run':''}`;
     const n=st=>r.results.filter(x=>x.status===st).length, ok=r.results.filter(x=>x.status!=='rejected'), rej=r.results.filter(x=>x.status==='rejected');
     $('shortlist').innerHTML=`<div class="summary"><div class="stat">Executor <b>${esc(r.executor)}</b></div><div class="stat"><b>${n('direct_fit')}</b> direct fit</div>
       <div class="stat"><b>${n('negotiable')}</b> negotiable</div><div class="stat"><b>${n('rejected')}</b> rejected</div>${speed(r.results.map(x=>x.job),r.wall_ms)}</div>`
-      +(ok.length>1?`<div class="bar"><span>Run every eligible negotiation at once, one Modal job per offer.</span><button onclick="negAll()">Negotiate all in parallel</button></div>`:'')
+      +(ok.length?`<div class="bar"><span>Run every eligible negotiation at once, one Modal job per offer.</span><span style="display:flex;gap:8px;flex:none"><button class="ghost" id="tourbtn" onclick="tourney()" title="3 buyer strategies against every eligible offer, one Modal job each; a Claude judge explains the winner">Strategy tournament</button><button id="allbtn" onclick="negAll()">Negotiate all in parallel</button></span></div>`:'')
       +(ok.length?ok.map((x,i)=>card(x).replace('class="offer"',`class="offer" style="animation-delay:${i*120}ms"`)).join(''):'<div class="empty">No eligible offers for this brief.</div>')
       +(rej.length?`<details class="rej"><summary><span>${rej.length} rejected offers</span><span class="meta toggle"></span></summary>${rej.map(row).join('')}</details>`:'');
-    step('s2',true);progress(2);nextUp(document.querySelector('.bar button')||document.querySelector('.offer .act button'));}
+    step('s2',true);progress(2);nextUp($('allbtn')||document.querySelector('.offer .act button'));}
   catch(err){$('results').innerHTML=`<p class="err">${esc(err.message)}</p>`}finally{$('go').disabled=false}};
 const LABEL={direct_fit:'Direct fit',negotiable:'Negotiable',rejected:'Rejected'};
 function ring(v){return `background:conic-gradient(var(--ink) ${v*3.6}deg,var(--line2) 0);`}
@@ -319,8 +366,8 @@ async function showNeg(n,box,animate){
   const ps=n.transcript.map(m=>m.price).concat(brief.max_price), lo=Math.min(...ps)-3, hi=Math.max(...ps)+3, pos=v=>((v-lo)/(hi-lo)*100).toFixed(1);
   box.insertAdjacentHTML('beforeend',`<div class="ptrack"><div class="tr"></div><div class="ce" style="left:${pos(brief.max_price)}%"><span>Buyer ceiling £${brief.max_price}</span></div></div>`);
   const pt=box.lastElementChild, last=n.transcript.length-1;let k=0;
-  for(const m of n.transcript){const i=k++;setTimeout(()=>{if(!(i===last&&n.deal)&&pt.querySelector(`.pm[data-p="${m.price}"]`))return;if(i===last&&n.deal)pt.querySelectorAll(`.pm[data-p="${m.price}"]`).forEach(e=>e.remove());pt.insertAdjacentHTML('beforeend',`<div class="pm ${m.from} ${i===last&&n.deal?'agreed':''}" data-p="${m.price}" style="left:${pos(m.price)}%" title="${m.from} ${esc(m.kind)}"><span>${i===last&&n.deal?'Agreed ':''}£${m.price}</span></div>`)},animate?450:i*250);if(animate){th.insertAdjacentHTML('beforeend','<div class="typing"><span></span><span></span><span></span></div>');await sleep(450);
-    th.lastElementChild.remove();}th.insertAdjacentHTML('beforeend',msg(m));}
+  for(const m of n.transcript){const i=k++;setTimeout(()=>{if(!(i===last&&n.deal)&&pt.querySelector(`.pm[data-p="${m.price}"]`))return;if(i===last&&n.deal)pt.querySelectorAll(`.pm[data-p="${m.price}"]`).forEach(e=>e.remove());pt.insertAdjacentHTML('beforeend',`<div class="pm ${m.from} ${i===last&&n.deal?'agreed':''}" data-p="${m.price}" style="left:${pos(m.price)}%" title="${m.from} ${esc(m.kind)}"><span>${i===last&&n.deal?'Agreed ':''}£${m.price}</span></div>`)},animate?TY():i*250);if(animate){th.insertAdjacentHTML('beforeend','<div class="typing"><span></span><span></span><span></span></div>');await sleep(TY());
+    th.lastElementChild.remove();}th.insertAdjacentHTML('beforeend',msg(m));if(AUTO&&animate){th.lastElementChild.scrollIntoView({behavior:'smooth',block:'center'});await sleep(900);}}
   box.insertAdjacentHTML('beforeend',n.notes.map(x=>`<div class="note">${esc(x)}</div>`).join('')
     +(n.checks.length?'<div class="checks">'+n.checks.map(c=>`<div class="ck ${c.ok?'ok':'bad'}"><span class="i">${c.ok?'✓':'✗'}</span><div>${esc(c.name)}<div class="d">${esc(c.detail)}</div></div></div>`).join('')+'</div>':'')
     +`<div class="outcome">${n.deal?'Proposed terms ready for approval.':esc(n.reason)}</div>`);
@@ -333,15 +380,40 @@ async function negAll(){resetBelow();sel(null);nextUp(null);reveal('sec3');
     const claude=RUNS.flatMap(o=>o.transcript).filter(m=>/^anthropic:/.test(m.author)).length, total=RUNS.flatMap(o=>o.transcript).length;
     $('nego').innerHTML=`<div class="summary"><div class="stat">Executor <b>${esc(r.executor)}</b></div><div class="stat"><b>${RUNS.filter(o=>o.deal).length}</b> deals</div>
       <div class="stat"><b>${claude}/${total}</b> messages by Claude</div>${speed(RUNS,r.wall_ms)}</div>
-      <div class="runs">${RUNS.map((o,i)=>`<div class="run" id="run-${i}"><b>${esc(o.project)}</b>
+      <div class="runs">${RUNS.map((o,i)=>`<div class="run" id="run-${i}" data-run="${i}"><b>${esc(o.project)}</b>
         <span class="${o.deal?'ok':'no'}">${o.deal?`Deal at £${o.terms.price}/MWh`:'No deal'}</span>
         <span class="mono meta">${esc(o.call_id||'local thread')} · <span style="white-space:nowrap">${(o.elapsed_ms/1000).toFixed(1)} s</span></span>
         <button class="ghost" onclick="openRun(${i})">View</button></div>`).join('')}</div><div id="runview"></div>`;
     const best=RUNS.reduce((b,o,i)=>o.deal&&(b<0||o.counteroffers>RUNS[b].counteroffers||(o.counteroffers===RUNS[b].counteroffers&&o.terms.price<RUNS[b].terms.price))?i:b,-1);await openRun(best<0?0:best);}
   catch(err){$('nego').innerHTML=`<p class="err">${esc(err.message)}</p>`}}
-async function openRun(i){document.querySelectorAll('.run').forEach((el,j)=>el.classList.toggle('sel',j===i));sel(RUNS[i].offer_id);
-  $('runview').innerHTML='';await showNeg(RUNS[i],$('runview'),false);
-  $('negmeta').textContent=`${RUNS.length} negotiations in parallel${REC?' · recorded run':''} · showing ${RUNS[i].project}`;}
+async function openRun(i){document.querySelectorAll('.run,.tc').forEach(el=>el.classList.toggle('sel',+el.dataset.run===i));sel(RUNS[i].offer_id);
+  $('runview').innerHTML='';await showNeg(RUNS[i],$('runview'),AUTO);
+  $('negmeta').textContent=`${RUNS.length} negotiations in parallel${REC?' · recorded run':''} · showing ${RUNS[i].project}${RUNS[i].strategy&&RUNS.some(o=>o.strategy!==RUNS[i].strategy)?' · '+RUNS[i].strategy:''}`;}
+// Tournament: every buyer strategy against every eligible offer, one Modal job per pairing; cheapest deal wins.
+async function tourney(){resetBelow();sel(null);nextUp(null);reveal('sec3');
+  $('nego').innerHTML='<div class="empty"><span class="spin"></span>Running 3 buyer strategies against every eligible provider in parallel…</div>';
+  try{const r=AUTO?(await sleep(2600),await api('/api/demo/tournament',{})):await api('/api/tournament',{brief});RUNS=r.outcomes;REC=!!r.recorded;
+    const strat=[...new Set(RUNS.map(o=>o.strategy))], ids=[...new Set(RUNS.map(o=>o.offer_id))];
+    const claude=RUNS.flatMap(o=>o.transcript).filter(m=>/^anthropic:/.test(m.author)).length, total=RUNS.flatMap(o=>o.transcript).length, [ai,full,c]=who(r.verdict.author);
+    $('nego').innerHTML=`<div class="summary"><div class="stat">Executor <b>${esc(r.executor)}</b></div><div class="stat"><b>${RUNS.length}</b> negotiations</div><div class="stat"><b>${RUNS.filter(o=>o.deal).length}</b> deals</div>
+      <div class="stat"><b>${claude}/${total}</b> messages by Claude</div>${speed(RUNS,r.wall_ms)}</div>
+      <div class="tgrid" style="grid-template-columns:1.2fr repeat(${strat.length},1fr)"><span></span>${strat.map(s=>`<span class="th">${esc(s)}</span>`).join('')}
+      ${ids.map(id=>`<span class="tp">${esc(RUNS.find(o=>o.offer_id===id).project.replace(' (synthetic)',''))}</span>`+strat.map(s=>{const i=RUNS.findIndex(o=>o.offer_id===id&&o.strategy===s),o=RUNS[i];
+        return `<button class="tc ${o.deal?'':'no'} ${i===r.winner?'win':''}" data-run="${i}" style="animation-delay:${i*(AUTO?260:70)}ms" onclick="openRun(${i})"><b>${o.deal?'£'+o.terms.price+'/MWh':'No deal'}</b><small>${o.counteroffers?'countered £'+o.transcript[1].price:'accepted the ask'} · ${(o.elapsed_ms/1000).toFixed(1)}s</small></button>`}).join('')).join('')}</div>
+      <div class="meet verdict"><span class="ai ${c}" title="${esc(full)}">${ai}</span><div><b>Judge:</b> ${esc(r.verdict.text)}</div></div><div id="runview"></div>`;
+    if(AUTO)await sleep(RUNS.length*260+900);await openRun(r.winner??0);}
+  catch(err){$('nego').innerHTML=`<p class="err">${esc(err.message)}</p>`}}
+// Booking agent: Claude picks the slot, a live 1soul event and an agenda; the invite then reflects that choice.
+async function book(){const b=$('bookbtn');b.disabled=true;b.innerHTML='<span class="spin"></span>Booking agent at work…';
+  try{if(AUTO)await sleep(1800);deal=await api(AUTO?`/api/demo/book/${deal.id}`:`/api/deals/${deal.id}/book`,{});for(const o of RUNS) if(o.deal_state&&o.deal_state.id===deal.id) o.deal_state=deal;renderDeal();}
+  catch(e){b.disabled=false;b.textContent='Book intro call';alert(e.message)}}
+function bookingCard(){const k=deal.booking,[ai,full,c]=who(k.author),e=k.event;
+  return `<div class="booking"><h3><span class="ai ${c}" title="${esc(full)}">${ai}</span>Booking agent booked the intro call</h3>
+    <div class="when">${new Date(k.start).toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})} UTC · 30 min</div>
+    <ol>${k.agenda.map(a=>`<li>${esc(a)}</li>`).join('')}</ol>
+    ${e?`<div>Meet in person: <a href="${esc(e.external_url||'#')}" target="_blank" rel="noopener"><b>${esc(e.title)}</b></a>, ${esc(e.location_label||'')} <span class="src">(live 1soul public event)</span></div>`:''}
+    <div class="src" style="margin:6px 0 10px">${esc(k.reason)}</div>
+    <a class="btn" id="icsbtn" href="/api/deals/${deal.id}/invite.ics" download>Download calendar invite (.ics)</a> <span class="src">Invite is generated here, not sent via 1soul.</span></div>`;}
 function celebrate(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=['#c9f24d','#0e1a14','#15803d','#0b6e99','#c2410c'];
   for(let i=0;i<70;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${c[i%5]};--x:${(Math.random()*240-120)|0}px;--r:${(Math.random()*900-450)|0}deg;--d:${(1.4+Math.random()*1.4).toFixed(2)}s;animation-delay:${(Math.random()*.4).toFixed(2)}s`;
     document.body.append(e);setTimeout(()=>e.remove(),3400);}}
@@ -354,8 +426,8 @@ function renderDeal(){if(!deal){$('approval').innerHTML='<div class="empty">No a
     <div><small>Volume</small><b>${t.annual_mwh.toLocaleString()} MWh/yr</b></div><div><small>Term</small><b>${t.term_years} years</b></div><div><small>Start</small><b>${t.start_date}</b></div></div>
   <div class="hash mono" style="margin-top:8px">Terms hash ${deal.terms_hash}</div>
   <div class="parties">${party('buyer','Buyer',a.buyer)}${party('provider','Provider',a.provider)}</div>
-  ${deal.term_sheet?`<div class="sheetwrap"><div class="sheet mono">${esc(deal.term_sheet)}</div><div class="stamp">BOTH APPROVED · SIMULATED</div></div><div class="book"><a class="btn" id="bookbtn" href="/api/deals/${deal.id}/invite.ics" download onclick="progress(5);nextUp(null)">Book intro call</a>
-    <span>Downloads a calendar invite (.ics) for a 30-min buyer–provider call, next weekday 10:00 UTC. Not sent via 1soul.</span></div><div class="soul" id="soul"><span class="spin"></span>Checking 1soul events…</div>`:`<div class="lock">Simulated term sheet stays locked until both parties approve these identical terms.</div>`}`;
-  step('s4',!!deal.term_sheet);if(deal.term_sheet){soulEvents();progress(4);nextUp($('bookbtn'));}
+  ${deal.term_sheet?`<div class="sheetwrap"><div class="sheet mono">${esc(deal.term_sheet)}</div><div class="stamp">BOTH APPROVED · SIMULATED</div></div>${deal.booking?bookingCard():`<div class="book"><button id="bookbtn" onclick="book()">Book intro call</button>
+    <span>A Claude booking agent picks the slot, a live 1soul event and the agenda, then writes the calendar invite.</span></div>`}<div class="soul" id="soul"><span class="spin"></span>Checking 1soul events…</div>`:`<div class="lock">Simulated term sheet stays locked until both parties approve these identical terms.</div>`}`;
+  step('s4',!!deal.term_sheet);if(deal.term_sheet){soulEvents();progress(deal.booking?5:4);nextUp(deal.booking?$('icsbtn'):$('bookbtn'));}
   else nextUp(document.querySelector('.party button'));}
 </script></body></html>

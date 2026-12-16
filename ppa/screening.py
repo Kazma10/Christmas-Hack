@@ -53,7 +53,9 @@ def negotiate_job(brief: dict | None, offer: dict | None) -> dict:
     from .negotiation import negotiate
     from .onesoul import get_transport
 
-    return _timed(lambda: negotiate(BuyerBrief(**brief), ProviderOffer(**offer), get_transport()))
+    offer = dict(offer)
+    strategy = offer.pop("strategy", "balanced")  # the tournament runs one job per (offer, strategy)
+    return _timed(lambda: negotiate(BuyerBrief(**brief), ProviderOffer(**offer), get_transport(), strategy))
 
 
 def _fan_out(name: str, override, job, brief: BuyerBrief, offers: list[ProviderOffer], timeout: int) -> dict:
@@ -65,7 +67,7 @@ def _fan_out(name: str, override, job, brief: BuyerBrief, offers: list[ProviderO
 
 def _fan_out_inner(name: str, override, job, brief: BuyerBrief, offers: list[ProviderOffer], timeout: int) -> dict:
     b = brief.model_dump(mode="json")
-    os_ = [o.model_dump(mode="json") for o in offers]
+    os_ = [o if isinstance(o, dict) else o.model_dump(mode="json") for o in offers]
     mode = os.environ.get("PPA_SCREENING", "auto")
     if mode != "local":
         try:
@@ -111,6 +113,15 @@ def screen_all(brief: BuyerBrief, offers: list[ProviderOffer]) -> dict:
 
 def negotiate_all(brief: BuyerBrief, offers: list[ProviderOffer]) -> dict:
     return _fan_out(NEGOTIATE_FUNCTION, NEGOTIATE_FN, negotiate_job, brief, offers, 180)
+
+
+def tournament(brief: BuyerBrief, offers: list[ProviderOffer]) -> dict:
+    """Every buyer strategy against every eligible offer, one Modal job per pairing."""
+    pairs = [{**o.model_dump(mode="json"), "strategy": s} for o in offers for s in agents.STRATEGIES]
+    run = _fan_out(NEGOTIATE_FUNCTION, NEGOTIATE_FN, negotiate_job, brief, pairs, 180)
+    for job in run["jobs"]:  # a worker from before strategies existed ran the default strategy
+        job.setdefault("strategy", "balanced")
+    return run
 
 
 def results_from(run: dict) -> list[ScreeningResult]:
