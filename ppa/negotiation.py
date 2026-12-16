@@ -34,7 +34,8 @@ def _redact_floor(offer: ProviderOffer, message: str, price: float) -> str:
         return message
     num = f"{offer.price_floor:g}"
     core = re.escape(num) + (r"0*" if "." in num else r"(?:\.0+)?")
-    return re.sub(rf"(?<![\d.,])(?:£\s?)?{core}(?!\.?\d)", "£[confidential]", message)
+    num_re = rf"(?<![\d.,]){core}(?![.,]?\d)"
+    return re.sub(rf"£\s?{num_re}|{num_re}(?=\s*(?:/\s?MWh|per MWh|pounds|GBP))", "£[confidential]", message)
 
 
 def negotiate(brief: BuyerBrief, offer: ProviderOffer, transport, strategy: str | None = None,

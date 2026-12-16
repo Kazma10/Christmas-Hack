@@ -195,8 +195,8 @@ def test_custom_instructions_cannot_leak_provider_floor():
     from ppa.negotiation import _redact_floor
 
     o = ProviderOffer(**MINE)
-    assert _redact_floor(o, "We can't go below 70.00 per MWh, or £ 70, but 70.5 or 170 is fine.", 78) == \
-        "We can't go below £[confidential] per MWh, or £[confidential], but 70.5 or 170 is fine."
+    assert _redact_floor(o, "We can't go below 70.00 per MWh, or £ 70, but 70.5, 170 or 70,000 MWh at Site 70 is fine.", 78) == \
+        "We can't go below £[confidential] per MWh, or £[confidential], but 70.5, 170 or 70,000 MWh at Site 70 is fine."
     from ppa.agents import opening_price
     assert opening_price(o, "flexible") == 87.3
     assert opening_price(ProviderOffer(**{**MINE, "price_floor": 89}), "flexible") == 90
