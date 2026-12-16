@@ -26,6 +26,6 @@ Two ways to run it. Either way, open the landing page a minute early so the Moda
 
 ## If something goes wrong
 
-- **"Rate limit" message:** each visitor gets 10 AI runs an hour. Use another network or wait.
+- **"Rate limit" message:** each visitor gets 30 AI runs an hour. Use another network or wait.
 - **Agents show "Fallback rules":** Claude was unreachable; run it again.
 - **First click feels slow:** the workers were cold; reload the page and wait 15 seconds.

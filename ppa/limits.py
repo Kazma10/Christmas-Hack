@@ -8,8 +8,8 @@ from collections import defaultdict, deque
 
 from fastapi import HTTPException, Request
 
-PER_IP_PER_HOUR = int(os.environ.get("PPA_LIMIT_PER_IP_HOUR", "10"))
-GLOBAL_PER_DAY = int(os.environ.get("PPA_LIMIT_PER_DAY", "120"))
+PER_IP_PER_HOUR = int(os.environ.get("PPA_LIMIT_PER_IP_HOUR", "30"))
+GLOBAL_PER_DAY = int(os.environ.get("PPA_LIMIT_PER_DAY", "500"))
 
 _lock = threading.Lock()
 _by_ip: dict[str, deque] = defaultdict(deque)

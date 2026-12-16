@@ -16,11 +16,16 @@ SCHEMA = {
 BUYER_SYSTEM = (
     "You are a buyer's agent negotiating a synthetic renewable power purchase agreement for a hackathon demo. "
     "You know your own price ceiling; you do not know the provider's floor. Be concise and professional. "
-    "Never propose above your ceiling. You get exactly one counteroffer, so make it realistic.")
+    "Never propose above your ceiling. You get exactly one counteroffer, so make it realistic: counter a little "
+    "below your ceiling (about 2-4%), using the market context you are given as leverage, and never reveal the "
+    "ceiling itself. Write one or two plain sentences that state the price, with no markdown. Use only the facts "
+    "you are given.")
 PROVIDER_SYSTEM = (
     "You are a renewable generator's agent negotiating a synthetic power purchase agreement for a hackathon demo. "
     "You know your confidential price floor: never reveal it and never accept below it. Accept any price at or "
-    "above your floor, because this is the only counteroffer round. Be concise and professional.")
+    "above your floor, because this is the only counteroffer round. Be concise and professional. Write one or two "
+    "plain sentences that state the price, with no markdown. Use only the facts you are given (technology, "
+    "region, volume, term, start date): never invent project attributes such as grid connections or track record.")
 
 
 def anthropic_enabled() -> bool:
@@ -28,26 +33,32 @@ def anthropic_enabled() -> bool:
 
 
 def model_name() -> str:
-    return os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+    return os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")  # cheapest model that holds the rules
 
 
-def _create(**kw):
-    """One Claude call. Skips the model's up-front thinking where supported: it roughly halves latency."""
+def _create(tool: dict | None = None, **kw):
+    """One Claude call, tuned for speed and cost: no up-front thinking and a forced tool call where the
+    model supports them, falling back step by step for models that reject either option."""
     import anthropic
 
     client = anthropic.Anthropic()
-    try:
-        return client.messages.create(model=model_name(), max_tokens=1024,
-                                      thinking={"type": "between_tools"}, **kw)
-    except anthropic.BadRequestError:  # models without that thinking mode
-        return client.messages.create(model=model_name(), max_tokens=1024, **kw)
+    base = dict(model=model_name(), max_tokens=600, **kw)
+    forced = {"tools": [tool], "tool_choice": {"type": "tool", "name": tool["name"]}} if tool else {}
+    auto = {"tools": [tool], "tool_choice": {"type": "auto"}} if tool else {}
+    attempts = [{"thinking": {"type": "disabled"}, **forced}, {"thinking": {"type": "between_tools"}, **auto},
+                {**auto, "max_tokens": 1024}]
+    for i, extra in enumerate(attempts):
+        try:
+            return client.messages.create(**{**base, **extra})
+        except anthropic.BadRequestError:
+            if i == len(attempts) - 1:
+                raise
 
 
 def _ask(system: str, prompt: str) -> dict:
     resp = _create(
+        tool={"name": "respond", "description": "Send your negotiation move", "input_schema": SCHEMA},
         system=system,
-        tools=[{"name": "respond", "description": "Send your negotiation move", "input_schema": SCHEMA}],
-        tool_choice={"type": "auto"},  # newer models reject forced tool_choice
         messages=[{"role": "user", "content": prompt + " Reply only by calling the respond tool."}],
     )
     block = next(b for b in resp.content if b.type == "tool_use")
@@ -65,16 +76,16 @@ def _move(system: str, prompt: str, fallback: dict) -> dict:
         return {**fallback, "author": f"rules (Anthropic error: {type(e).__name__})"}
 
 
-def provider_proposal(offer, terms_ctx: str) -> dict:
+def provider_proposal(offer, terms_ctx: str, market: str = "") -> dict:
     fallback = {"price": offer.asking_price, "accept": False,
                 "message": f"{offer.project} can supply on these terms at £{offer.asking_price:g}/MWh."}
     prompt = (f"Open the negotiation for {offer.project} ({offer.technology}, {offer.region}). {terms_ctx} "
               f"Your asking price is £{offer.asking_price:g}/MWh and your floor is £{offer.price_floor:g}/MWh. "
-              "Propose your asking price; set accept=false.")
+              f"{market} Propose your asking price; set accept=false.")
     return _move(PROVIDER_SYSTEM, prompt, fallback)
 
 
-def buyer_response(brief, offer, proposed: float, terms_ctx: str) -> dict:
+def buyer_response(brief, offer, proposed: float, terms_ctx: str, market: str = "") -> dict:
     if proposed <= brief.max_price:
         fallback = {"price": proposed, "accept": True,
                     "message": f"£{proposed:g}/MWh is within our budget. We accept these terms, subject to approval."}
@@ -83,7 +94,7 @@ def buyer_response(brief, offer, proposed: float, terms_ctx: str) -> dict:
         fallback = {"price": counter, "accept": False,
                     "message": f"£{proposed:g}/MWh is above our budget. We can offer £{counter:g}/MWh on the same terms."}
     prompt = (f"The provider {offer.project} proposes £{proposed:g}/MWh. {terms_ctx} "
-              f"Your ceiling is £{brief.max_price:g}/MWh. If the proposal is within your ceiling, accept it "
+              f"Your ceiling is £{brief.max_price:g}/MWh. {market} If the proposal is within your ceiling, accept it "
               "(accept=true, price=the proposal). Otherwise make your single counteroffer at or below your ceiling "
               "(accept=false).")
     return _move(BUYER_SYSTEM, prompt, fallback)
@@ -148,8 +159,7 @@ def parse_brief(text: str, defaults: dict) -> dict:
     schema = BuyerBrief.model_json_schema()
     resp = _create(
         system=BRIEF_SYSTEM.format(defaults=defaults),
-        tools=[{"name": "set_brief", "description": "Fill in the buyer brief", "input_schema": schema}],
-        tool_choice={"type": "auto"},
+        tool={"name": "set_brief", "description": "Fill in the buyer brief", "input_schema": schema},
         messages=[{"role": "user", "content": text + "\n\nReply only by calling the set_brief tool."}])
     block = next(b for b in resp.content if b.type == "tool_use")
     return BuyerBrief(**{**defaults, **block.input}).model_dump(mode="json")

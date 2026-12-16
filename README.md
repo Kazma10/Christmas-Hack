@@ -14,7 +14,7 @@ Matches synthetic renewable generators with commercial buyers looking for a powe
 
 ## Rate limit
 
-Every endpoint that can call Claude (`/api/screen`, `/api/negotiate`, `/api/negotiate_all`, `/api/parse_brief`) is limited in memory to 10 requests per IP per hour and 120 per day across everyone. A full demo run is about 3 such requests. Change the limits with `PPA_LIMIT_PER_IP_HOUR` and `PPA_LIMIT_PER_DAY`.
+Every endpoint that can call Claude (`/api/screen`, `/api/negotiate`, `/api/negotiate_all`, `/api/parse_brief`) is limited in memory to 30 requests per IP per hour and 500 per day across everyone. A full demo run is about 3 such requests. Change the limits with `PPA_LIMIT_PER_IP_HOUR` and `PPA_LIMIT_PER_DAY`.
 
 ## Plain-English brief and 1soul events
 
@@ -57,7 +57,7 @@ After `modal deploy`, a local `fastapi dev ppa/web.py` (with `PPA_SCREENING=auto
 | Env var | Meaning |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Enables Claude for agent messages. Unset → deterministic fallback, labelled. |
-| `ANTHROPIC_MODEL` | Default `claude-sonnet-5-5`. |
+| `ANTHROPIC_MODEL` | Default `claude-haiku-5-5`, the cheapest model that kept to the negotiation rules in testing. |
 | `PPA_SCREENING` | `auto` (Modal if deployed, else local), `local`, or `modal` (fail instead of falling back). |
 | `PPA_NO_ANTHROPIC` | Set at `modal deploy` time to skip the `anthropic` Modal secret. |
 
