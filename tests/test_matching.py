@@ -12,6 +12,14 @@ EXPECTED = {
     "humber-wind": "rejected",     # term
     "orkney-wind": "rejected",     # start date
     "antrim-wind": "rejected",     # region (NI is not GB)
+    "solway-solar": "rejected",    # volume
+    "dogger-wind": "rejected",     # term
+    "snowdonia-hydro": "rejected", # technology
+    "lincs-solar": "rejected",     # start date
+    "shetland-wind": "rejected",   # floor above ceiling
+    "cornwall-solar": "rejected",  # floor above ceiling
+    "glen-hydro": "rejected",      # technology + volume
+    "yorkshire-wind": "rejected",  # term
 }
 
 
@@ -47,3 +55,21 @@ def test_start_window_boundary():
     brief = DEMO_BRIEF.model_copy(update={"start_latest": date(2027, 3, 31)})
     fenland = next(o for o in load_offers() if o.id == "fenland-solar")
     assert screen_offer(brief, fenland).status == "rejected"
+
+
+def test_demo_buyers_cover_different_outcomes():
+    import json
+
+    from ppa.matching import OFFERS_PATH
+    from ppa.models import BuyerBrief
+
+    buyers = json.loads((OFFERS_PATH.parent / "buyers.json").read_text())
+    eligible = {b["id"]: sorted(o.id for o in load_offers()
+                                if screen_offer(BuyerBrief(**b["brief"]), o).status != "rejected") for b in buyers}
+    assert eligible == {
+        "datacentre": ["fenland-solar", "moray-wind"],
+        "distillery": ["glen-hydro", "moray-wind"],
+        "retailer": ["dogger-wind", "humber-wind", "lincs-solar"],
+        "university": ["cambrian-wind", "severn-tidal", "snowdonia-hydro"],
+        "tight": [],
+    }

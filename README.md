@@ -6,7 +6,7 @@ Matches synthetic renewable generators with commercial buyers looking for a powe
 
 | Track | What to look at |
 | --- | --- |
-| 01 Best agent on Modal | Screening runs 8 `screen_offer` Modal calls in parallel (each also asks Claude for a match reason); **Negotiate all in parallel** runs one `negotiate_offer` Modal call per eligible offer, each a Claude buyer/provider negotiation. Call ids are shown in the UI. |
+| 01 Best agent on Modal | Screening runs 16 `screen_offer` Modal calls in parallel (each also asks Claude for a match reason); **Negotiate all in parallel** runs one `negotiate_offer` Modal call per eligible offer, each a Claude buyer/provider negotiation. Call ids are shown in the UI. |
 | 03 Matchmaker agent | Every eligible offer gets a Claude-written **"Why you should meet"** reason, grounded in the explainable score factors. |
 | 02 1soul match → booking | After both parties approve, **Book intro call** downloads a real calendar invite (`.ics`) for a 30-min buyer–provider call. The agent message transport is still a labelled 1soul simulation (see below). |
 
@@ -24,7 +24,7 @@ Every endpoint that can call Claude (`/api/screen`, `/api/negotiate`, `/api/nego
 ## 2-minute demo script
 
 1. **0:00 Problem (15s).** Corporate buyers want renewable PPAs; matching them with generators is slow and opaque.
-2. **0:15 Brief + screening (30s).** Open the live URL, type "London data centre, about 5 GWh a year, wind or solar, max £80/MWh, 10 years from 2027" and click **Fill brief with Claude**, then **Screen offers**. Point at the status chips (Modal, Claude), the 8 Modal call ids, the parallel speedup, the explainable score bars and the 6 rejected offers with reasons.
+2. **0:15 Brief + screening (30s).** Open the live URL (landing page), click **Launch the demo**, type "London data centre, about 5 GWh a year, wind or solar, max £80/MWh, 10 years from 2027" and click **Fill brief with Claude**, then **Screen offers**. Point at the status chips (Modal, Claude), the 16 Modal call ids, the parallel speedup, the explainable score bars and the 14 rejected offers with reasons.
 3. **0:45 Matchmaker (15s).** Read one Claude **"Why you should meet"** line.
 4. **1:00 Agents negotiate (30s).** Click **Negotiate all in parallel**: one Modal job per offer, each a Claude buyer vs provider negotiation. Open Fenland: £82 ask → £78 counter → accepted, with every validator check green. Mention the provider's floor never reaches the browser.
 5. **1:30 Approval + booking (20s).** Approve as buyer (still locked), approve as provider (term sheet unlocks), click **Book intro call** and show the live 1soul events card.
@@ -46,7 +46,7 @@ Without keys every external integration falls back to a labelled local path; the
 export ANTHROPIC_API_KEY=sk-ant-...          # local agents use Claude
 modal setup                                   # once, log in (or set MODAL_TOKEN_ID / MODAL_TOKEN_SECRET)
 modal secret create anthropic ANTHROPIC_API_KEY=sk-ant-...
-modal run modal_app.py                        # screen the demo brief: 8 parallel Modal calls, prints call ids
+modal run modal_app.py                        # screen the demo brief: 16 parallel Modal calls, prints call ids
 modal deploy modal_app.py                     # public demo URL; the web app calls screen_offer on Modal
 ```
 
@@ -75,7 +75,9 @@ The PRD routes the agent exchange through 1soul. Its public API (`https://api.1s
 | Path | What |
 | --- | --- |
 | `ppa/models.py` | Buyer brief, provider offer, screening result, terms; demo brief |
-| `ppa/data/offers.json` | 8 synthetic GB offers, each with a different outcome |
+| `ppa/data/offers.json` | 16 synthetic GB offers (wind, solar, hydro, tidal), each with a different outcome |
+| `ppa/data/buyers.json` | 5 synthetic demo buyers, one click each on the landing page and in the app |
+| `ppa/static/landing.html` | Landing page at `/`; the app is at `/app` |
 | `ppa/matching.py` | Screening rules + explainable score + ranking |
 | `ppa/screening.py` | Fan-out: one screening or negotiation job per offer on Modal, or labelled local fallback |
 | `ppa/agents.py` | Claude buyer/provider agents (structured tool output), matchmaker reason, fallbacks |
