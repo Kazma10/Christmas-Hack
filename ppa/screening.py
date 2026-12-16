@@ -95,7 +95,8 @@ _warmed = 0.0
 def warm(n_screen: int, n_negotiate: int = 3) -> bool:
     """Start Modal worker containers ahead of the first click. No Claude calls; at most once a minute."""
     global _warmed
-    if MODAL_FN is None or NEGOTIATE_FN is None or time.time() - _warmed < 60:
+    if (os.environ.get("PPA_SCREENING") == "local" or MODAL_FN is None or NEGOTIATE_FN is None
+            or time.time() - _warmed < 60):
         return False
     _warmed = time.time()
     for fn, n in ((MODAL_FN, n_screen), (NEGOTIATE_FN, n_negotiate)):
