@@ -96,3 +96,7 @@ def test_zero_hourly_quota_returns_429(monkeypatch):
     monkeypatch.setenv("PPA_SCREENING", "local")
     monkeypatch.setattr(limits, "PER_IP_PER_HOUR", 0)
     assert TestClient(app).post("/api/screen", json=DEMO_BRIEF.model_dump(mode="json")).status_code == 429
+
+
+def test_warm_is_a_no_op_without_modal():
+    assert TestClient(app).post("/api/warm").json() == {"warmed": False}

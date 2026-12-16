@@ -31,12 +31,20 @@ def model_name() -> str:
     return os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 
 
-def _ask(system: str, prompt: str) -> dict:
+def _create(**kw):
+    """One Claude call. Skips the model's up-front thinking where supported: it roughly halves latency."""
     import anthropic
 
-    resp = anthropic.Anthropic().messages.create(
-        model=model_name(),
-        max_tokens=1024,  # newer models may spend part of the budget thinking
+    client = anthropic.Anthropic()
+    try:
+        return client.messages.create(model=model_name(), max_tokens=1024,
+                                      thinking={"type": "between_tools"}, **kw)
+    except anthropic.BadRequestError:  # models without that thinking mode
+        return client.messages.create(model=model_name(), max_tokens=1024, **kw)
+
+
+def _ask(system: str, prompt: str) -> dict:
+    resp = _create(
         system=system,
         tools=[{"name": "respond", "description": "Send your negotiation move", "input_schema": SCHEMA}],
         tool_choice={"type": "auto"},  # newer models reject forced tool_choice
@@ -114,10 +122,8 @@ def meet_reason(brief: dict, offer: dict, result: dict) -> dict:
         f"Screening status: {result['status']}. Factors: "
         + "; ".join(f"{f['name']} {f['points']}/{f['max_points']} ({f['detail']})" for f in result["factors"]))
     try:
-        import anthropic
-
-        resp = anthropic.Anthropic().messages.create(
-            model=model_name(), max_tokens=1024, system=MATCH_SYSTEM,
+        resp = _create(
+            system=MATCH_SYSTEM,
             messages=[{"role": "user", "content": prompt}])
         text = "".join(b.text for b in resp.content if b.type == "text").replace("**", "").strip()
         if not text or resp.stop_reason != "end_turn":
@@ -137,13 +143,11 @@ BRIEF_SYSTEM = (
 
 def parse_brief(text: str, defaults: dict) -> dict:
     """Plain-English needs -> BuyerBrief fields via a Claude tool call. Raises if Claude is unavailable."""
-    import anthropic
-
     from .models import BuyerBrief
 
     schema = BuyerBrief.model_json_schema()
-    resp = anthropic.Anthropic().messages.create(
-        model=model_name(), max_tokens=1024, system=BRIEF_SYSTEM.format(defaults=defaults),
+    resp = _create(
+        system=BRIEF_SYSTEM.format(defaults=defaults),
         tools=[{"name": "set_brief", "description": "Fill in the buyer brief", "input_schema": schema}],
         tool_choice={"type": "auto"},
         messages=[{"role": "user", "content": text + "\n\nReply only by calling the set_brief tool."}])

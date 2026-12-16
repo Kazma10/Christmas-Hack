@@ -185,6 +185,7 @@ async function hero(offers){const N=offers.length, P=offers.map((o,i)=>{const a=
     ok.forEach(i=>{set(L,i,'on ok');set(D,i,'ok');set(T,i,'ok')});await sleep(1300);
     cap.innerHTML='Claude agents <b>negotiate in parallel</b>';await sleep(1700);
     set(L,deal,'on deal');D[deal].setAttribute('r',11);tag.classList.add('on');cap.innerHTML='Both sides approve · <b>intro call booked</b>';await sleep(3400);D[deal].setAttribute('r',7);}}
+fetch('/api/warm',{method:'POST'}).catch(()=>{});
 fetch('/api/offers').then(r=>r.json()).then(os=>{hero(os);});
 fetch('/api/buyers').then(r=>r.json()).then(bs=>{document.getElementById('buyers').innerHTML=bs.map((b,i)=>
   `<a class="buyer rv" style="transition-delay:${i*70}ms" href="/app?buyer=${encodeURIComponent(b.id)}"><b>${esc(b.name)}</b><small>${esc(b.sector)}</small><p>${esc(b.text)}</p><span class="go">Run this brief →</span></a>`).join('');watch()});

@@ -237,19 +237,20 @@ let BUYERS=[], capT;
 function say(t){clearTimeout(capT);$('captext').textContent=t;$('cap').classList.toggle('on',!!t);}
 async function autoplay(){if(AUTO||!BUYERS.length)return;AUTO=true;$('auto').disabled=true;document.body.classList.add('auto');
   try{pickBuyer('datacentre');scrollTo({top:0,behavior:'smooth'});
-    say('A buyer describes what they need: a London data centre, 5 GWh a year of wind or solar, at most £80/MWh.');await sleep(4200);
+    say('A buyer describes what they need: a London data centre, 5 GWh a year of wind or solar, at most £80/MWh.');await sleep(3200);
     say('Every project is screened at the same time, one Modal job each.');await $('brief').onsubmit({preventDefault(){},target:$('brief')});
     const n=document.querySelectorAll('.offer').length;if(!n){say('Screening did not return a shortlist. Try again in a moment.');return}
-    say(`${n} projects fit. Claude explains why each pair should meet; the rest are rejected with reasons.`);await sleep(5200);
+    say(`${n} projects fit. Claude explains why each pair should meet; the rest are rejected with reasons.`);await sleep(4000);
     say('Now a Claude buyer agent negotiates with every provider agent in parallel on Modal.');await negAll();
     if(!deal){say('No deal was reached this time.');return}
-    say(`${RUNS.filter(o=>o.deal).length} deals agreed. Here ${deal.terms.project.replace(' (synthetic)','')} settles at £${deal.terms.price}/MWh, and a rules validator checked every price.`);await sleep(5200);
-    reveal('sec4');say('Nothing unlocks until both sides approve the same terms. The buyer approves…');await sleep(2800);await approve('buyer');await sleep(2200);
+    say(`${RUNS.filter(o=>o.deal).length} deals agreed. Here ${deal.terms.project.replace(' (synthetic)','')} settles at £${deal.terms.price}/MWh, and a rules validator checked every price.`);await sleep(4000);
+    reveal('sec4');say('Nothing unlocks until both sides approve the same terms. The buyer approves…');await sleep(2200);await approve('buyer');await sleep(1600);
     say('…and so does the provider.');await sleep(1200);await approve('provider');await sleep(1500);
     say('Term sheet unlocked. Book the intro call, or meet in person at a live 1soul event.');
   }finally{AUTO=false;$('auto').disabled=false;document.body.classList.remove('auto');capT=setTimeout(()=>say(''),9000);}}
 function pickBuyer(id){const b=BUYERS.find(x=>x.id===id);if(!b)return;fill(b.brief);$('nltext').value=b.text;
   document.querySelectorAll('.persona').forEach(e=>e.classList.toggle('on',e.dataset.id===id));$('nlmsg').textContent=`${b.name}: brief filled from demo data.`;nextUp($('go'));}
+fetch('/api/warm',{method:'POST'}).catch(()=>{});
 api('/api/status').then(s=>{S=s;status(s);fill(s.demo_brief);nextUp($('go'));
   api('/api/buyers').then(bs=>{BUYERS=bs;$('personas').innerHTML=bs.map(b=>`<button type="button" class="persona" data-id="${esc(b.id)}" title="${esc(b.sector)}" onclick="pickBuyer('${esc(b.id)}')">${esc(b.name)}</button>`).join('');
     const q=new URLSearchParams(location.search);if(q.get('buyer'))pickBuyer(q.get('buyer'));
@@ -275,8 +276,8 @@ $('brief').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
     $('results').innerHTML=`<p class="meta" id="jobmsg"><span class="spin"></span>Fanning out ${OFFERS.length} screening jobs, one per project…</p><div class="jobs">`+OFFERS.map(o=>`<div class="jt run" id="j-${esc(o.id)}"><span class="tech">${esc(o.technology)} · ${esc(o.region)}</span><b>${esc(o.project.replace(' (synthetic)',''))}</b><small>screening…</small></div>`).join('')+'</div><div id="shortlist"></div>';
     reveal('sec2');const r=await api('/api/screen',brief);
     for(const x of OFFERS.map(o=>r.results.find(y=>y.offer_id===o.id)).filter(Boolean)){const t=$('j-'+x.offer_id);t.className='jt '+x.status;
-      t.querySelector('small').textContent=`${LABEL[x.status]} · ${(x.job.elapsed_ms/1000).toFixed(1)}s`;await sleep(70);}
-    $('jobmsg').textContent=`${r.results.length} jobs finished. ${r.executor==='modal'?'Each tile is one Modal function call.':'Ran on the local fallback.'}`;await sleep(500);status(S,r.executor==='modal'?'Live Modal: '+r.note:r.note);
+      t.querySelector('small').textContent=`${LABEL[x.status]} · ${(x.job.elapsed_ms/1000).toFixed(1)}s`;await sleep(30);}
+    $('jobmsg').textContent=`${r.results.length} jobs finished. ${r.executor==='modal'?'Each tile is one Modal function call.':'Ran on the local fallback.'}`;await sleep(150);status(S,r.executor==='modal'?'Live Modal: '+r.note:r.note);
     $('exec').textContent=`${r.results.length} independent ${r.executor==='modal'?'Modal':'local'} jobs`;
     const n=st=>r.results.filter(x=>x.status===st).length, ok=r.results.filter(x=>x.status!=='rejected'), rej=r.results.filter(x=>x.status==='rejected');
     $('shortlist').innerHTML=`<div class="summary"><div class="stat">Executor <b>${esc(r.executor)}</b></div><div class="stat"><b>${n('direct_fit')}</b> direct fit</div>

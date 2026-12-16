@@ -77,6 +77,14 @@ def offers():
     return [o.public() for o in load_offers()]
 
 
+@app.post("/api/warm")
+def warm():
+    """Called on page load so the first screening does not wait for Modal cold starts."""
+    from . import screening
+
+    return {"warmed": screening.warm(len(load_offers()))}
+
+
 @app.post("/api/screen", dependencies=[Depends(claude_budget)])
 def screen(brief: BuyerBrief):
     run = screen_all(brief, load_offers())
