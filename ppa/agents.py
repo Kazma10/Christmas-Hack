@@ -87,8 +87,9 @@ PROVIDER_STYLES = {
 
 
 def opening_price(offer, style: str = "balanced") -> float:
-    """The provider's opening price for a style; never below the floor."""
-    return round(max(offer.price_floor, offer.asking_price * PROVIDER_STYLES[style][1]), 2)
+    """The provider's opening price for a style. Opening at the floor would reveal it, so fall back to the ask."""
+    discounted = round(offer.asking_price * PROVIDER_STYLES[style][1], 2)
+    return discounted if discounted > offer.price_floor else offer.asking_price
 
 
 def min_acceptable(offer, style: str = "balanced") -> float:
