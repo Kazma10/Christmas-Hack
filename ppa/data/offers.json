@@ -1,0 +1,18 @@
+[
+  {"id": "fenland-solar", "project": "Fenland Sun Farm (synthetic)", "technology": "solar", "region": "England",
+   "available_mwh": 8000, "asking_price": 82, "price_floor": 74, "min_term_years": 8, "max_term_years": 15, "earliest_start": "2027-04-01"},
+  {"id": "moray-wind", "project": "Moray Firth Wind (synthetic)", "technology": "wind", "region": "Scotland",
+   "available_mwh": 12000, "asking_price": 76, "price_floor": 70, "min_term_years": 10, "max_term_years": 15, "earliest_start": "2027-01-01"},
+  {"id": "cambrian-wind", "project": "Cambrian Ridge Wind (synthetic)", "technology": "wind", "region": "Wales",
+   "available_mwh": 6000, "asking_price": 88, "price_floor": 84, "min_term_years": 10, "max_term_years": 20, "earliest_start": "2027-06-01"},
+  {"id": "kent-solar", "project": "Kent Downs Solar (synthetic)", "technology": "solar", "region": "England",
+   "available_mwh": 3000, "asking_price": 72, "price_floor": 65, "min_term_years": 5, "max_term_years": 12, "earliest_start": "2027-01-01"},
+  {"id": "severn-tidal", "project": "Severn Tidal Pilot (synthetic)", "technology": "tidal", "region": "Wales",
+   "available_mwh": 9000, "asking_price": 79, "price_floor": 75, "min_term_years": 10, "max_term_years": 25, "earliest_start": "2027-03-01"},
+  {"id": "humber-wind", "project": "Humber Offshore Wind (synthetic)", "technology": "wind", "region": "England",
+   "available_mwh": 20000, "asking_price": 79, "price_floor": 72, "min_term_years": 15, "max_term_years": 20, "earliest_start": "2027-01-01"},
+  {"id": "orkney-wind", "project": "Orkney Wind Co-op (synthetic)", "technology": "wind", "region": "Scotland",
+   "available_mwh": 7000, "asking_price": 78, "price_floor": 73, "min_term_years": 5, "max_term_years": 12, "earliest_start": "2029-06-01"},
+  {"id": "antrim-wind", "project": "Antrim Hills Wind (synthetic)", "technology": "wind", "region": "Northern Ireland",
+   "available_mwh": 10000, "asking_price": 75, "price_floor": 70, "min_term_years": 10, "max_term_years": 15, "earliest_start": "2027-01-01"}
+]
