@@ -1,0 +1,44 @@
+[
+  {
+    "id": "0b6f3c2e-1111-4a4a-9a9a-000000000001",
+    "status": "pending",
+    "lifecycle_status": "proposed",
+    "intent": "cofounder",
+    "compatibility_score": 0.87,
+    "match_score": 0.82,
+    "review_summary": "Both are building in fintech and want a technical/commercial co-founder split.",
+    "me": {"first_name": "Kieran", "location": "London", "university": "Imperial College London",
+           "bio": "Backend engineer, into AI agents and climbing.", "interests": ["AI agents", "fintech", "climbing", "coffee"]},
+    "other_user_profile": {"id": "0b6f3c2e-2222-4a4a-9a9a-000000000002", "first_name": "Maya", "location": "London",
+           "university": "LSE", "bio": "Ex-banker, building a payments startup, looking for a technical co-founder.",
+           "interests": ["fintech", "running", "coffee", "startups"], "is_ai_persona": false}
+  },
+  {
+    "id": "0b6f3c2e-1111-4a4a-9a9a-000000000003",
+    "status": "pending",
+    "lifecycle_status": "proposed",
+    "intent": "romantic",
+    "compatibility_score": 0.91,
+    "match_score": 0.88,
+    "review_summary": "Shared love of books and slow Sunday mornings; both new to London.",
+    "me": {"first_name": "Kieran", "location": "London", "university": "Imperial College London",
+           "bio": "Backend engineer, into AI agents and climbing.", "interests": ["books", "climbing", "coffee", "padel"]},
+    "other_user_profile": {"id": "0b6f3c2e-2222-4a4a-9a9a-000000000004", "first_name": "Sofia", "location": "London",
+           "university": "UCL", "bio": "Medic who reads too much and is learning padel.",
+           "interests": ["books", "padel", "brunch", "art"], "is_ai_persona": false}
+  },
+  {
+    "id": "0b6f3c2e-1111-4a4a-9a9a-000000000005",
+    "status": "pending",
+    "lifecycle_status": "proposed",
+    "intent": "friends",
+    "compatibility_score": 0.79,
+    "match_score": 0.75,
+    "review_summary": "Both run on weekends and want a training buddy.",
+    "me": {"first_name": "Kieran", "location": "London", "university": "Imperial College London",
+           "bio": "Backend engineer, into AI agents and climbing.", "interests": ["running", "climbing", "board games"]},
+    "other_user_profile": {"id": "0b6f3c2e-2222-4a4a-9a9a-000000000006", "first_name": "Tom", "location": "London",
+           "university": "King's College London", "bio": "Training for a half marathon, loves board game cafes.",
+           "interests": ["running", "board games", "brunch"], "is_ai_persona": false}
+  }
+]
