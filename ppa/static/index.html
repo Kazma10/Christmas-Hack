@@ -125,7 +125,7 @@ a.btn{display:inline-block;font-weight:600;font-size:13.5px;border-radius:8px;ba
     <textarea id="nltext" placeholder="e.g. We run a London data centre and need about 12 GWh a year, ideally solar, England only, under £75/MWh, 8-12 years from 2028."></textarea></label>
     <div class="row"><button type="button" id="nlgo">Fill brief with Claude</button><span id="nlmsg"></span></div></div>
   <form id="brief">
-    <label>Annual demand (MWh)<input name="annual_mwh" type="number" min="1" step="any" required></label>
+    <label>Annual demand (MWh)<input name="annual_mwh" type="number" min="1" required></label>
     <label>Delivery region<select name="region"><option>GB</option><option>England</option><option>Scotland</option><option>Wales</option></select></label>
     <label class="full">Technologies (most preferred first)<input name="technologies" placeholder="wind, solar" required></label>
     <label>Price ceiling (£/MWh)<input name="max_price" type="number" step="0.01" min="0.01" required></label>
@@ -159,7 +159,7 @@ function status(s,screening){const live=/^Live/.test(s.anthropic), modal=/^Live 
     ['Agents',live?s.anthropic.replace('Live: ','Claude · '):'Fallback rules',s.anthropic,live?'on':'sim'],['Transport','1soul simulation',s.onesoul,'sim']];
   $('status').innerHTML=chips.map(([k,v,t,c])=>`<div class="chip" title="${esc(t)}"><i class="${c}"></i>${k} <b>${esc(v)}</b></div>`).join('');}
 api('/api/status').then(s=>{S=s;status(s);fill(s.demo_brief);});
-function fill(d){const f=$('brief');for(const [k,v] of Object.entries(d)) if(f[k]) f[k].value=Array.isArray(v)?v.join(', '):v;}
+function fill(d){const f=$('brief');d={...d,annual_mwh:Math.max(1,Math.round(d.annual_mwh))};for(const [k,v] of Object.entries(d)) if(f[k]) f[k].value=Array.isArray(v)?v.join(', '):v;}
 $('nlgo').onclick=async()=>{const text=$('nltext').value.trim();if(text.length<3)return;$('nlgo').disabled=true;$('nlmsg').innerHTML='<span class="spin"></span>Claude is reading your brief…';
   try{const r=await api('/api/parse_brief',{text});fill(r.brief);$('nlmsg').textContent='Filled by Claude. Check it, then screen offers.';}
   catch(e){$('nlmsg').textContent=e.message}finally{$('nlgo').disabled=false}};
