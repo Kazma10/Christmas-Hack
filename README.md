@@ -1,4 +1,6 @@
-# PPA Matchmaker
+# Gridshake
+
+AI agents that match renewable power buyers with generators and negotiate the deal (formerly "PPA Matchmaker").
 
 Matches synthetic renewable generators with commercial buyers looking for a power purchase agreement (PPA). A buyer brief is screened against every provider offer in parallel on [Modal](https://modal.com), Anthropic-powered buyer and provider agents exchange one proposal and at most one counteroffer, a deterministic validator enforces the commercial limits, and a simulated term sheet unlocks only after both sides approve the same terms.
 

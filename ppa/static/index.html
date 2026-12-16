@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>PPA Matchmaker</title>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%23c9f24d%22/%3E%3Cpath%20d%3D%22M8.5%2022.5%2015%2013l2.2%206.2L23.5%209.5%22%20fill%3D%22none%22%20stroke%3D%22%230e1a14%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%2222.5%22%20r%3D%223.3%22%20fill%3D%22%230e1a14%22/%3E%3Ccircle%20cx%3D%2223.5%22%20cy%3D%229.5%22%20r%3D%223.3%22%20fill%3D%22%230e1a14%22/%3E%3C/svg%3E"><title>Gridshake</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -178,9 +178,10 @@ button,a.btn{border-radius:999px;padding-left:18px;padding-right:18px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .auto main button{pointer-events:none}
 #cap small{display:block;margin-top:4px;font-size:12px;opacity:.7}
+svg.mark{width:30px;height:30px;padding:0;background:none;border-radius:0;box-shadow:none;flex:none}
 </style></head><body>
 <header><div class="hwrap">
-  <a class="brand" href="/"><span class="mark">⚡</span><b>PPA Matchmaker</b></a>
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c9f24d"/><path d="M8.5 22.5 15 13l2.2 6.2L23.5 9.5" fill="none" stroke="#0e1a14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="22.5" r="3.3" fill="#0e1a14"/><circle cx="23.5" cy="9.5" r="3.3" fill="#0e1a14"/></svg><b>Gridshake</b></a>
   <div class="prog" id="prog"></div>
   <button type="button" id="auto" onclick="autoplay()">▶ Guided demo</button>
   <div class="chips" id="status"></div>
