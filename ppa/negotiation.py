@@ -66,7 +66,9 @@ def negotiate(brief: BuyerBrief, offer: ProviderOffer, transport, strategy: str 
     final = None
     if strategy == "aggressive" and b["accept"]:
         out["notes"].append("Validator: the aggressive strategy always counters, so the acceptance became a counteroffer.")
-        b = {**b, "accept": False, "price": round(min(offer.asking_price * 0.91, brief.max_price), 2)}
+        price = round(min(offer.asking_price * 0.91, brief.max_price), 2)
+        b = {**b, "accept": False, "price": price, "author": "rules (validator)",
+             "message": f"We are pushing for a sharper price: £{price:g}/MWh on the same terms."}
     if b["accept"] and offer.asking_price <= brief.max_price:
         say("buyer", "provider", "accept", b, offer.asking_price)
         final = offer.asking_price
