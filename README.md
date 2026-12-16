@@ -24,6 +24,14 @@ Every endpoint that can call Claude (`/api/screen`, `/api/negotiate`, `/api/nego
 - **Fill brief with Claude** (`POST /api/parse_brief`): type your needs in a sentence and Claude fills the form through a tool call validated against `BuyerBrief`.
 - **Meet in person at a 1soul event** (`GET /api/onesoul/events`): once a deal is approved, the page lists real 1soul public events from `https://api.1soul.ai/events/public`, which needs no auth. Agent messaging still goes through the labelled local adapter.
 
+## Customise agents, create buyers and providers
+
+Click **Customise** under the brief (or **+ New buyer** next to the demo buyers):
+
+- **Agents:** buyer style (aggressive, balanced, cooperative) and provider style (firm: declines counters more than 4% below the ask; balanced; flexible: opens 3% lower), plus up to 300 characters of instructions for each agent. The validator enforces the styles' numbers, and a provider floor quoted in a message is redacted.
+- **Create a buyer:** name, sector and brief, saved in the browser next to the demo buyers. Its name is passed to the buyer agent.
+- **Create a provider:** up to 5 synthetic projects with a confidential floor, saved in the browser and sent with each live request as `custom_offers` (validated by `CustomOffer`). They are screened, negotiated and entered in the tournament alongside the catalogue. The guided demo ignores them and replays the recorded run.
+
 ## 2-minute demo script
 
 A word-for-word version with timings is in [DEMO_SCRIPT.md](DEMO_SCRIPT.md).

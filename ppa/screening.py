@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from . import agents
 from .matching import screen_offer
-from .models import BuyerBrief, ProviderOffer, ScreeningResult
+from .models import AgentSettings, BuyerBrief, ProviderOffer, ScreeningResult
 
 MODAL_APP = "ppa-matchmaker"
 MODAL_FUNCTION = "screen_offer"
@@ -54,8 +54,10 @@ def negotiate_job(brief: dict | None, offer: dict | None) -> dict:
     from .onesoul import get_transport
 
     offer = dict(offer)
-    strategy = offer.pop("strategy", "balanced")  # the tournament runs one job per (offer, strategy)
-    return _timed(lambda: negotiate(BuyerBrief(**brief), ProviderOffer(**offer), get_transport(), strategy))
+    strategy = offer.pop("strategy", None)  # the tournament runs one job per (offer, strategy)
+    settings = AgentSettings(**offer.pop("agents", {}))
+    return _timed(lambda: negotiate(BuyerBrief(**brief), ProviderOffer(**offer), get_transport(), strategy,
+                                    settings))
 
 
 def _fan_out(name: str, override, job, brief: BuyerBrief, offers: list[ProviderOffer], timeout: int) -> dict:
@@ -111,13 +113,19 @@ def screen_all(brief: BuyerBrief, offers: list[ProviderOffer]) -> dict:
     return _fan_out(MODAL_FUNCTION, MODAL_FN, screen_job, brief, offers, 90)
 
 
-def negotiate_all(brief: BuyerBrief, offers: list[ProviderOffer]) -> dict:
-    return _fan_out(NEGOTIATE_FUNCTION, NEGOTIATE_FN, negotiate_job, brief, offers, 180)
+def _with(o: ProviderOffer, settings: AgentSettings | None, **extra) -> dict:
+    return {**ProviderOffer.model_dump(o, mode="json"), **extra,
+            **({"agents": settings.model_dump()} if settings else {})}
 
 
-def tournament(brief: BuyerBrief, offers: list[ProviderOffer]) -> dict:
+def negotiate_all(brief: BuyerBrief, offers: list[ProviderOffer], settings: AgentSettings | None = None) -> dict:
+    jobs = [_with(o, settings) for o in offers]
+    return _fan_out(NEGOTIATE_FUNCTION, NEGOTIATE_FN, negotiate_job, brief, jobs, 180)
+
+
+def tournament(brief: BuyerBrief, offers: list[ProviderOffer], settings: AgentSettings | None = None) -> dict:
     """Every buyer strategy against every eligible offer, one Modal job per pairing."""
-    pairs = [{**o.model_dump(mode="json"), "strategy": s} for o in offers for s in agents.STRATEGIES]
+    pairs = [_with(o, settings, strategy=s) for o in offers for s in agents.STRATEGIES]
     run = _fan_out(NEGOTIATE_FUNCTION, NEGOTIATE_FN, negotiate_job, brief, pairs, 180)
     for job in run["jobs"]:  # a worker from before strategies existed ran the default strategy
         job.setdefault("strategy", "balanced")

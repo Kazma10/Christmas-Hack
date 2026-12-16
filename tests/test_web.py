@@ -148,3 +148,56 @@ def test_demo_replay_tournament_and_booking():
     for party in ("buyer", "provider"):
         c.post(f"/api/deals/{d['id']}/approve", json={"party": party, "terms_hash": d["terms_hash"]})
     assert c.post(f"/api/demo/book/{d['id']}").json()["booking"]["agenda"]
+
+
+MINE = {"id": "custom-hilltop", "project": "Hilltop Solar", "technology": "solar", "region": "England",
+        "available_mwh": 9000, "asking_price": 90, "price_floor": 70, "min_term_years": 5, "max_term_years": 15,
+        "earliest_start": "2027-01-01"}
+
+
+def test_custom_provider_and_agent_settings(monkeypatch):
+    monkeypatch.setenv("PPA_SCREENING", "local")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    c = TestClient(app)
+    brief = DEMO_BRIEF.model_dump(mode="json")
+    s = c.post("/api/screen", json={"brief": brief, "custom_offers": [MINE]}).json()
+    assert len(s["results"]) == 17 and "price_floor" not in str(s)
+    assert next(r for r in s["results"] if r["offer_id"] == MINE["id"])["status"] == "negotiable"
+
+    def run(**agents):
+        return c.post("/api/negotiate", json={"brief": brief, "offer_id": MINE["id"], "custom_offers": [MINE],
+                                              "agents": agents}).json()
+    balanced = run()  # buyer counters £78, above the £70 floor
+    assert balanced["deal"] and balanced["terms"]["price"] == 78 and balanced["deal_state"]["region"] == "England"
+    firm = run(provider_style="firm")  # firm holds out for 96% of the £90 ask
+    assert not firm["deal"] and firm["provider_style"] == "firm"
+    flexible = run(provider_style="flexible", buyer_style="cooperative", buyer_name="Acme Ltd",
+                   buyer_notes="Mention our net-zero target.")
+    assert flexible["transcript"][0]["price"] == 87.3 and flexible["strategy"] == "cooperative"
+    assert flexible["deal"] and flexible["terms"]["price"] == 79.2
+
+    r = c.post("/api/negotiate_all", json={"brief": brief, "custom_offers": [MINE],
+                                           "agents": {"provider_style": "firm"}}).json()
+    assert MINE["id"] in {o["offer_id"] for o in r["outcomes"]}
+    assert all(o["provider_style"] == "firm" for o in r["outcomes"])
+    t = c.post("/api/tournament", json={"brief": brief, "custom_offers": [MINE]}).json()
+    assert sum(o["offer_id"] == MINE["id"] for o in t["outcomes"]) == 3
+
+    bad = [{**MINE, "price_floor": 95}, {**MINE, "id": "fenland-solar"}, {**MINE, "technology": "coal"}]
+    for b in bad:
+        assert c.post("/api/screen", json={"brief": brief, "custom_offers": [b]}).status_code == 422
+    assert c.post("/api/negotiate", json={"brief": brief, "offer_id": "custom-hilltop"}).status_code == 404
+    assert c.post("/api/screen", json={"brief": brief, "custom_offers": [MINE] * 6}).status_code == 422
+
+
+def test_custom_instructions_cannot_leak_provider_floor():
+    from ppa.models import ProviderOffer
+    from ppa.negotiation import _redact_floor
+
+    o = ProviderOffer(**MINE)
+    assert _redact_floor(o, "We can't go below 70.00 per MWh, or £ 70, but 70.5, 170 or 70,000 MWh at Site 70 is fine.", 78) == \
+        "We can't go below £[confidential] per MWh, or £[confidential], but 70.5, 170 or 70,000 MWh at Site 70 is fine."
+    from ppa.agents import opening_price
+    assert opening_price(o, "flexible") == 87.3
+    assert opening_price(ProviderOffer(**{**MINE, "price_floor": 89}), "flexible") == 90
+    assert _redact_floor(o, "Our floor is £70 so £78 works.", 78) == "Our floor is £[confidential] so £78 works."
