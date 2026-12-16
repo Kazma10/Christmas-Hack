@@ -1,7 +1,7 @@
 """FastAPI app + minimal UI (owner: Person D)."""
 from __future__ import annotations
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 
 from . import agent
@@ -36,4 +36,9 @@ def matches():
 
 @app.post("/api/book/{match_id}")
 def book(match_id: str):
-    return agent.run(match_id)
+    client = OneSoulClient()
+    try:
+        client.get_match(match_id)
+    except Exception:
+        raise HTTPException(404, "Unknown match")
+    return agent.run(match_id, client=client)
