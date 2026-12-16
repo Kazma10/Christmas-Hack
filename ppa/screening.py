@@ -27,10 +27,19 @@ def _timed(fn):
             "elapsed_ms": round((time.perf_counter() - t0) * 1000, 2)}
 
 
+def _warm_imports() -> dict:
+    from . import negotiation, onesoul  # noqa: F401
+
+    if agents.anthropic_enabled():
+        import anthropic  # noqa: F401
+    time.sleep(1)  # hold the container so the other warm-up calls each start their own
+    return {}
+
+
 def screen_job(brief: dict | None, offer: dict | None) -> dict:
     """The unit of work Modal runs once per offer. Plain dicts in and out so it serialises cleanly."""
-    if brief is None:  # warm-up call: start the container, do nothing
-        return {}
+    if brief is None:  # warm-up call: start the container and pay the import cost now
+        return _warm_imports()
     def run():
         result = screen_offer(BuyerBrief(**brief), ProviderOffer(**offer)).model_dump(mode="json")
         meet = agents.meet_reason(brief, offer, result) if result["status"] != "rejected" else None
@@ -40,7 +49,7 @@ def screen_job(brief: dict | None, offer: dict | None) -> dict:
 
 def negotiate_job(brief: dict | None, offer: dict | None) -> dict:
     if brief is None:
-        return {}
+        return _warm_imports()
     from .negotiation import negotiate
     from .onesoul import get_transport
 
