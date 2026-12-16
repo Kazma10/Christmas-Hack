@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from .onesoul import OneSoulClient
 
@@ -46,12 +47,15 @@ def book_event(client: OneSoulClient, event_id: str) -> dict:
 
 def create_invite(client: OneSoulClient, title: str, start_iso: str, duration_minutes: int, location: str, description: str) -> dict:
     start = datetime.fromisoformat(start_iso)
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=ZoneInfo("Europe/London"))
     end = start + timedelta(minutes=duration_minutes)
     fmt = "%Y%m%dT%H%M%S"
+    utc = lambda d: d.astimezone(timezone.utc).strftime(fmt) + "Z"
     ics = "\r\n".join([
         "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SoulBook//EN", "BEGIN:VEVENT",
-        f"UID:{uuid.uuid4()}@soulbook", f"DTSTAMP:{datetime.utcnow().strftime(fmt)}Z",
-        f"DTSTART:{start.strftime(fmt)}", f"DTEND:{end.strftime(fmt)}",
+        f"UID:{uuid.uuid4()}@soulbook", f"DTSTAMP:{utc(datetime.now(timezone.utc))}",
+        f"DTSTART:{utc(start)}", f"DTEND:{utc(end)}",
         f"SUMMARY:{title}", f"LOCATION:{location}", f"DESCRIPTION:{description}",
         "END:VEVENT", "END:VCALENDAR",
     ])
@@ -73,7 +77,7 @@ TOOLS = [
      "input_schema": {"type": "object", "properties": {"interests": {"type": "array", "items": {"type": "string"}}}, "required": ["interests"]}},
     {"name": "book_event", "description": "Sign the user up to a 1soul event by id.",
      "input_schema": {"type": "object", "properties": {"event_id": {"type": "string"}}, "required": ["event_id"]}},
-    {"name": "create_invite", "description": "Create a calendar invite (.ics) for the meetup. start_iso is local London time, ISO 8601.",
+    {"name": "create_invite", "description": "Create a calendar invite (.ics) for the meetup. start_iso is ISO 8601; without an offset it is London time.",
      "input_schema": {"type": "object", "properties": {
          "title": {"type": "string"}, "start_iso": {"type": "string"}, "duration_minutes": {"type": "integer"},
          "location": {"type": "string"}, "description": {"type": "string"}},

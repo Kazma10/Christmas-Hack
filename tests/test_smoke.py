@@ -20,3 +20,10 @@ def test_invite():
         "title": "Coffee", "start_iso": "2026-12-18T10:00:00", "duration_minutes": 60,
         "location": "Monmouth", "description": "hi"})
     assert "BEGIN:VEVENT" in inv["ics"]
+
+
+def test_invite_is_utc():
+    inv = run_tool(OneSoulClient(mock=True), "create_invite", {
+        "title": "Coffee", "start_iso": "2026-07-01T10:00:00", "duration_minutes": 30,
+        "location": "x", "description": "y"})
+    assert "DTSTART:20260701T090000Z" in inv["ics"]
