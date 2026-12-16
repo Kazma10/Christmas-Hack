@@ -17,6 +17,22 @@ header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.85);backdrop
 .chip{display:flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--ink2);background:#fff;white-space:nowrap}
 .chip i{width:7px;height:7px;border-radius:50%;background:var(--ink3)}.chip i.on{background:var(--green)}.chip i.sim{background:#f59e0b}
 .chip b{color:var(--ink);font-weight:600}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#16a34a,#2563eb 60%,#7c3aed);display:grid;place-items:center;color:#fff;font-size:14px}
+.prog{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink3);flex-wrap:wrap}
+.prog .p{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.prog .p b{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;background:var(--line2);color:var(--ink2)}
+.prog .p.cur{border-color:var(--line);background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.prog .p.cur b{background:var(--buyer);color:#fff}.prog .p.done{color:var(--ink2)}.prog .p.done b{background:var(--green);color:#fff}
+.prog .sep{width:14px;height:1px;background:var(--line)}
+@media(max-width:1100px){.prog .p span{display:none}}
+.personas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.persona{font:inherit;font-size:12px;font-weight:500;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;transition:all .15s}
+.persona:hover{border-color:#cfcfd6;color:var(--ink);opacity:1}.persona.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.plabel{font-size:12px;font-weight:500;color:var(--ink2);margin:0 0 8px}
+.next{animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,99,235,.45)}70%{box-shadow:0 0 0 9px rgba(37,99,235,0)}100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}}
+section.panel{scroll-margin-top:84px}
 .notice{max-width:1240px;margin:16px auto 0;padding:0 24px;font-size:12.5px;color:var(--ink2)}
 .notice div{background:var(--amber-bg);border:1px solid #fed7aa;color:#7c2d12;border-radius:10px;padding:8px 12px}
 main{max-width:1240px;margin:0 auto;padding:20px 24px 64px;display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
@@ -114,13 +130,16 @@ a.btn{display:inline-block;font-weight:600;font-size:13.5px;border-radius:8px;ba
 .soul .ev a{color:var(--ink);font-weight:600}.soul .ev small{color:var(--ink3)}
 </style></head><body>
 <header><div class="hwrap">
-  <div class="brand">PPA Matchmaker<span>Buyer agent → provider agents → parallel screening on Modal → one bounded counteroffer → dual approval</span></div>
+  <a class="brand" href="/"><span class="mark">⚡</span><b>PPA Matchmaker</b></a>
+  <div class="prog" id="prog"></div>
   <div class="chips" id="status"></div>
 </div></header>
 <div class="notice"><div>Demo prototype. All projects, prices and outcomes are <b>synthetic</b>. Not an energy broker, legal adviser or contracting service.</div></div>
 <main>
 <aside class="panel">
   <div class="step done"><div class="n">1</div><h2>Buyer brief</h2></div>
+  <div class="plabel">Try a demo buyer</div>
+  <div class="personas" id="personas"></div>
   <div class="nl"><label class="full">Describe your needs in plain English
     <textarea id="nltext" placeholder="e.g. We run a London data centre and need about 12 GWh a year, ideally solar, England only, under £75/MWh, 8-12 years from 2028."></textarea></label>
     <div class="row"><button type="button" id="nlgo">Fill brief with Claude</button><span id="nlmsg"></span></div></div>
@@ -138,11 +157,11 @@ a.btn{display:inline-block;font-weight:600;font-size:13.5px;border-radius:8px;ba
   </form>
 </aside>
 <div>
-  <section class="panel"><div class="step" id="s2"><div class="n">2</div><h2>Screening results</h2><div class="aux" id="exec"></div></div>
+  <section class="panel" id="sec2"><div class="step" id="s2"><div class="n">2</div><h2>Screening results</h2><div class="aux" id="exec"></div></div>
     <div id="results"><div class="empty">Submit a brief to screen the synthetic catalogue.</div></div></section>
-  <section class="panel"><div class="step" id="s3"><div class="n">3</div><h2>Negotiation</h2><div class="aux" id="negmeta"></div></div>
+  <section class="panel" id="sec3"><div class="step" id="s3"><div class="n">3</div><h2>Negotiation</h2><div class="aux" id="negmeta"></div></div>
     <div id="nego"><div class="empty">Pick an eligible offer above.</div></div></section>
-  <section class="panel"><div class="step" id="s4"><div class="n">4</div><h2>Approval and term sheet</h2></div>
+  <section class="panel" id="sec4"><div class="step" id="s4"><div class="n">4</div><h2>Approval and term sheet</h2></div>
     <div id="approval"><div class="empty">No agreed terms yet.</div></div></section>
 </div>
 </main>
@@ -158,10 +177,20 @@ function status(s,screening){const live=/^Live/.test(s.anthropic), modal=/^Live 
   const chips=[['Data','Synthetic',s.data,'sim'],['Screening',screening?(modal?'Modal':'Local fallback'):'Modal',screening||s.modal,modal?'on':''],
     ['Agents',live?s.anthropic.replace('Live: ','Claude · '):'Fallback rules',s.anthropic,live?'on':'sim'],['Transport','1soul simulation',s.onesoul,'sim']];
   $('status').innerHTML=chips.map(([k,v,t,c])=>`<div class="chip" title="${esc(t)}"><i class="${c}"></i>${k} <b>${esc(v)}</b></div>`).join('');}
-api('/api/status').then(s=>{S=s;status(s);fill(s.demo_brief);});
+const STEPS=['Brief','Screen','Negotiate','Approve','Book'];
+function progress(n){$('prog').innerHTML=STEPS.map((t,i)=>`${i?'<i class="sep"></i>':''}<div class="p ${i<n?'done':i===n?'cur':''}"><b>${i<n?'✓':i+1}</b><span>${t}</span></div>`).join('');}
+function nextUp(el){document.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(el)el.classList.add('next');}
+const reveal=id=>setTimeout(()=>$(id).scrollIntoView({behavior:'smooth',block:'start'}),60);
+progress(0);
+let BUYERS=[];
+function pickBuyer(id){const b=BUYERS.find(x=>x.id===id);if(!b)return;fill(b.brief);$('nltext').value=b.text;
+  document.querySelectorAll('.persona').forEach(e=>e.classList.toggle('on',e.dataset.id===id));$('nlmsg').textContent=`${b.name}: brief filled from demo data.`;nextUp($('go'));}
+api('/api/status').then(s=>{S=s;status(s);fill(s.demo_brief);nextUp($('go'));
+  api('/api/buyers').then(bs=>{BUYERS=bs;$('personas').innerHTML=bs.map(b=>`<button type="button" class="persona" data-id="${esc(b.id)}" title="${esc(b.sector)}" onclick="pickBuyer('${esc(b.id)}')">${esc(b.name)}</button>`).join('');
+    const q=new URLSearchParams(location.search).get('buyer');if(q)pickBuyer(q);});});
 function fill(d){const f=$('brief');d={...d,annual_mwh:Math.max(1,Math.ceil(d.annual_mwh))};for(const [k,v] of Object.entries(d)) if(f[k]) f[k].value=Array.isArray(v)?v.join(', '):v;}
 $('nlgo').onclick=async()=>{const text=$('nltext').value.trim();if(text.length<3)return;$('nlgo').disabled=true;$('nlmsg').innerHTML='<span class="spin"></span>Claude is reading your brief…';
-  try{const r=await api('/api/parse_brief',{text});fill(r.brief);$('nlmsg').textContent='Filled by Claude. Check it, then screen offers.';}
+  try{const r=await api('/api/parse_brief',{text});fill(r.brief);document.querySelectorAll('.persona').forEach(e=>e.classList.remove('on'));$('nlmsg').textContent='Filled by Claude. Check it, then screen offers.';nextUp($('go'));}
   catch(e){$('nlmsg').textContent=e.message}finally{$('nlgo').disabled=false}};
 const fmtDate=(s,tz)=>new Date(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:tz||'Europe/London'});
 async function soulEvents(){const el=$('soul');if(!el)return;
@@ -171,7 +200,7 @@ async function soulEvents(){const el=$('soul');if(!el)return;
   catch(e){el.innerHTML=`<div class="src">1soul events unavailable: ${esc(e.message)}</div>`}}
 const step=(id,on)=>$(id).classList.toggle('done',on);
 function resetBelow(){$('nego').innerHTML='<div class="empty">Pick an eligible offer above.</div>';$('negmeta').textContent='';
-  $('approval').innerHTML='<div class="empty">No agreed terms yet.</div>';step('s3',false);step('s4',false);deal=null;}
+  $('approval').innerHTML='<div class="empty">No agreed terms yet.</div>';step('s3',false);step('s4',false);deal=null;progress(1);}
 $('brief').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
   brief=Object.fromEntries(f);brief.technologies=brief.technologies.split(',').map(t=>t.trim()).filter(Boolean);
   for(const k of ['annual_mwh','max_price','min_term_years','max_term_years']) brief[k]=Number(brief[k]);
@@ -184,7 +213,7 @@ $('brief').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
       +(ok.length>1?`<div class="bar"><span>Run every eligible negotiation at once, one Modal job per offer.</span><button onclick="negAll()">Negotiate all in parallel</button></div>`:'')
       +(ok.length?ok.map(card).join(''):'<div class="empty">No eligible offers for this brief.</div>')
       +(rej.length?`<details class="rej"><summary><span>${rej.length} rejected offers</span><span class="meta toggle"></span></summary>${rej.map(row).join('')}</details>`:'');
-    step('s2',true);}
+    step('s2',true);progress(2);nextUp(document.querySelector('.bar button')||document.querySelector('.offer .act button'));reveal('sec2');}
   catch(err){$('results').innerHTML=`<p class="err">${esc(err.message)}</p>`}finally{$('go').disabled=false}};
 const LABEL={direct_fit:'Direct fit',negotiable:'Negotiable',rejected:'Rejected'};
 function ring(v){return `background:conic-gradient(var(--ink) ${v*3.6}deg,var(--line2) 0);`}
@@ -204,7 +233,7 @@ function msg(m){const [ai,full,c]=who(m.author),name=m.from==='buyer'?'Buyer age
     <div class="bubble">${esc(m.message)}</div>
     <div class="mf"><span class="price">£${m.price}/MWh</span>·<span class="kind">${esc(m.kind)}</span>·<span>via ${esc(m.channel)}</span></div></div>`;}
 function sel(id){document.querySelectorAll('.offer').forEach(o=>o.classList.toggle('sel',o.id==='o-'+id));}
-async function neg(id){sel(id);resetBelow();
+async function neg(id){sel(id);resetBelow();nextUp(null);reveal('sec3');
   $('nego').innerHTML='<div class="thread"><div class="typing"><span></span><span></span><span></span></div></div><p class="meta">Buyer and provider agents are negotiating…</p>';
   try{const n=await api('/api/negotiate',{brief,offer_id:id});$('nego').innerHTML='';await showNeg(n,$('nego'),true);}
   catch(err){$('nego').innerHTML=`<p class="err">${esc(err.message)}</p>`}}
@@ -216,9 +245,9 @@ async function showNeg(n,box,animate){
   box.insertAdjacentHTML('beforeend',n.notes.map(x=>`<div class="note">${esc(x)}</div>`).join('')
     +(n.checks.length?'<div class="checks">'+n.checks.map(c=>`<div class="ck ${c.ok?'ok':'bad'}"><span class="i">${c.ok?'✓':'✗'}</span><div>${esc(c.name)}<div class="d">${esc(c.detail)}</div></div></div>`).join('')+'</div>':'')
     +`<div class="outcome">${n.deal?'Proposed terms ready for approval.':esc(n.reason)}</div>`);
-  step('s3',true);deal=n.deal_state;renderDeal();}
+  step('s3',true);deal=n.deal_state;renderDeal();if(deal&&!deal.term_sheet)progress(3);}
 let RUNS=[];
-async function negAll(){resetBelow();sel(null);
+async function negAll(){resetBelow();sel(null);nextUp(null);reveal('sec3');
   $('nego').innerHTML='<div class="empty"><span class="spin"></span>Running every eligible negotiation in parallel…</div>';
   try{const r=await api('/api/negotiate_all',{brief});RUNS=r.outcomes;
     $('negmeta').textContent=`${RUNS.length} negotiations · ${r.executor==='modal'?'parallel Modal jobs':'local fallback'}`;
@@ -243,7 +272,8 @@ function renderDeal(){if(!deal){$('approval').innerHTML='<div class="empty">No a
     <div><small>Volume</small><b>${t.annual_mwh.toLocaleString()} MWh/yr</b></div><div><small>Term</small><b>${t.term_years} years</b></div><div><small>Start</small><b>${t.start_date}</b></div></div>
   <div class="hash mono" style="margin-top:8px">Terms hash ${deal.terms_hash}</div>
   <div class="parties">${party('buyer','Buyer',a.buyer)}${party('provider','Provider',a.provider)}</div>
-  ${deal.term_sheet?`<div class="sheet mono">${esc(deal.term_sheet)}</div><div class="book"><a class="btn" href="/api/deals/${deal.id}/invite.ics" download>Book intro call</a>
+  ${deal.term_sheet?`<div class="sheet mono">${esc(deal.term_sheet)}</div><div class="book"><a class="btn" id="bookbtn" href="/api/deals/${deal.id}/invite.ics" download onclick="progress(5);nextUp(null)">Book intro call</a>
     <span>Downloads a calendar invite (.ics) for a 30-min buyer–provider call, next weekday 10:00 UTC. Not sent via 1soul.</span></div><div class="soul" id="soul"><span class="spin"></span>Checking 1soul events…</div>`:`<div class="lock">Simulated term sheet stays locked until both parties approve these identical terms.</div>`}`;
-  step('s4',!!deal.term_sheet);if(deal.term_sheet)soulEvents();}
+  step('s4',!!deal.term_sheet);if(deal.term_sheet){soulEvents();progress(4);nextUp($('bookbtn'));}
+  else nextUp(document.querySelector('.party button'));}
 </script></body></html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>PPA Matchmaker · AI agents that broker renewable power deals</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0b0f;--ink2:#4b4b57;--ink3:#8b8b96;--line:#e7e7ec;--bg:#fafafa;--green:#16a34a;--buyer:#2563eb;--prov:#7c3aed}
+*{box-sizing:border-box}html,body{margin:0}html{scroll-behavior:smooth}
+body{font:15px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;text-decoration:none}
+.mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#16a34a,#2563eb 60%,#7c3aed);display:grid;place-items:center;color:#fff;font-size:14px}
+nav .links{display:flex;gap:22px;align-items:center;font-size:14px;color:var(--ink2)}nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;border-radius:10px;padding:12px 18px;text-decoration:none;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-1px)}.btn.dark{background:var(--ink);color:#fff}.btn.light{border:1px solid var(--line);background:#fff}
+nav .btn{padding:8px 14px;font-size:13.5px}
+.hero{position:relative;overflow:hidden;padding:96px 0 72px;text-align:center}
+.hero:before{content:'';position:absolute;inset:-40% -10% auto;height:620px;background:radial-gradient(closest-side,rgba(22,163,74,.13),transparent),radial-gradient(closest-side at 70% 40%,rgba(124,58,237,.12),transparent),radial-gradient(closest-side at 30% 60%,rgba(37,99,235,.10),transparent);z-index:-1}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;font-weight:500;color:var(--ink2);border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+h1{font-size:clamp(36px,6vw,64px);line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:22px auto 18px;max-width:860px}
+h1 span{background:linear-gradient(90deg,#16a34a,#2563eb,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:18px;color:var(--ink2);max-width:640px;margin:0 auto 32px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:64px auto 0;max-width:880px}
+.stats div{background:#fff;padding:20px}.stats b{display:block;font-size:26px;letter-spacing:-.02em}.stats span{font-size:13px;color:var(--ink3)}
+section{padding:80px 0;border-top:1px solid var(--line)}
+.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+h2{font-size:clamp(26px,3.5vw,38px);letter-spacing:-.025em;line-height:1.15;margin:8px 0 14px}
+.lead{color:var(--ink2);max-width:640px;margin:0 0 40px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:s}
+.st{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff;position:relative}
+.st:before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center;margin-bottom:12px}
+.st h3{font-size:15px;margin:0 0 6px}.st p{font-size:13.5px;color:var(--ink2);margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:16px;padding:24px;background:#fff}
+.card .tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink2)}
+.card h3{font-size:18px;margin:14px 0 8px;letter-spacing:-.01em}.card p{color:var(--ink2);font-size:14px;margin:0}
+.buyers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.buyer{display:block;border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;background:#fff;transition:border-color .15s,box-shadow .15s,transform .15s}
+.buyer:hover{border-color:#cfcfd6;box-shadow:0 8px 24px rgba(0,0,0,.06);transform:translateY(-2px)}
+.buyer b{display:block;font-size:15px}.buyer small{color:var(--ink3);font-size:12.5px}.buyer p{font-size:13px;color:var(--ink2);margin:10px 0 0}
+.buyer .go{display:inline-block;margin-top:12px;font-size:13px;font-weight:600}
+.chat{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.m{max-width:80%;padding:12px 15px;border-radius:16px;font-size:14px}
+.m small{display:block;font-size:11.5px;font-weight:600;margin-bottom:3px;opacity:.75}
+.m.p{align-self:flex-start;background:#f5f1ff;border-top-left-radius:4px}.m.b{align-self:flex-end;background:#eff4ff;border-top-right-radius:4px}
+.m.ok{align-self:center;background:#ecfdf3;color:#166534;font-weight:600;font-size:13px;border-radius:999px;padding:8px 16px}
+.final{text-align:center}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:12.5px;color:var(--ink3)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}nav .links a:not(.btn){display:none}}
+</style></head><body>
+<nav><div class="wrap">
+  <a class="logo" href="/"><span class="mark">⚡</span>PPA Matchmaker</a>
+  <div class="links"><a href="#how">How it works</a><a href="#stack">Built with</a><a href="#try">Demo buyers</a><a class="btn dark" href="/app">Launch the demo</a></div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="pill"><i></i>Live on Modal · Claude agents · 1soul events</span>
+  <h1>AI agents that broker <span>renewable power deals</span> in seconds</h1>
+  <p class="sub">Describe your power needs in one sentence. Claude screens every wind, solar, hydro and tidal project in parallel on Modal, negotiates with each provider's agent, and hands you approved terms and a booked intro call.</p>
+  <div class="cta"><a class="btn dark" href="/app">Launch the demo →</a><a class="btn light" href="#how">See how it works</a></div>
+  <div class="stats">
+    <div><b>16</b><span>synthetic GB projects</span></div>
+    <div><b>1 job / offer</b><span>parallel Modal screening</span></div>
+    <div><b>≤1 counter</b><span>bounded Claude negotiation</span></div>
+    <div><b>2 approvals</b><span>before any term sheet</span></div>
+  </div>
+</div></header>
+
+<section id="how"><div class="wrap">
+  <div class="eyebrow">How it works</div>
+  <h2>From a sentence to a signed-off deal</h2>
+  <p class="lead">Corporate power purchase agreements usually take months of brokers, spreadsheets and email. PPA Matchmaker runs the first round with agents, under hard commercial rules.</p>
+  <div class="steps">
+    <div class="st"><h3>Brief</h3><p>Type your needs in plain English. Claude fills a structured brief: volume, region, technology, price ceiling, term.</p></div>
+    <div class="st"><h3>Screen</h3><p>Every offer is screened as its own Modal job, in parallel, with explainable scores and reasons.</p></div>
+    <div class="st"><h3>Match</h3><p>Claude writes why each eligible buyer and provider should meet, using only public facts.</p></div>
+    <div class="st"><h3>Negotiate</h3><p>Buyer and provider agents trade one proposal and at most one counteroffer. A validator enforces the limits.</p></div>
+    <div class="st"><h3>Approve &amp; book</h3><p>Both sides approve identical terms, then a term sheet unlocks and you book an intro call.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">Example negotiation (demo brief)</div>
+  <h2 style="text-align:center">Agents haggle so people don't have to</h2>
+  <p class="lead" style="margin:0 auto 32px;text-align:center">Fenland Sun Farm asks above the buyer's ceiling. The buyer agent counters once, inside the provider's confidential floor.</p>
+  <div class="chat">
+    <div class="m p"><small>Provider agent · Claude</small>We can offer 5,000 MWh/yr of solar from April 2027 for 10 years at £82/MWh.</div>
+    <div class="m b"><small>Buyer agent · Claude</small>Our ceiling is £80. We can commit to the full 10-year term at £78/MWh.</div>
+    <div class="m p"><small>Provider agent · Claude</small>Agreed at £78/MWh for 10 years.</div>
+    <div class="m ok">✓ Validator: within ceiling and floor · ready for dual approval</div>
+  </div>
+</div></section>
+
+<section id="stack"><div class="wrap">
+  <div class="eyebrow">Built with</div>
+  <h2>Three sponsors, one agent pipeline</h2>
+  <div class="grid3">
+    <div class="card"><span class="tag">Track 01 · Modal</span><h3>Parallel by default</h3><p>One Modal function call per offer for screening, and one per eligible offer for negotiation. The app shows how much faster the batch ran than the jobs end to end.</p></div>
+    <div class="card"><span class="tag">Track 03 · Claude</span><h3>Agents with reasons</h3><p>Claude parses the brief, explains why each match should meet, and plays both sides of the negotiation, with every message labelled by its author.</p></div>
+    <div class="card"><span class="tag">Track 02 · 1soul</span><h3>From match to meeting</h3><p>After dual approval, book a 30-minute intro call (.ics) and browse live public events from the 1soul API to meet in person.</p></div>
+  </div>
+</div></section>
+
+<section id="try"><div class="wrap">
+  <div class="eyebrow">Try it</div>
+  <h2>Pick a demo buyer</h2>
+  <p class="lead">Each one is a synthetic company whose brief leads to a different outcome.</p>
+  <div class="buyers" id="buyers"></div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2>See the agents work live</h2>
+  <p class="lead" style="margin:0 auto 28px">The whole flow takes about a minute.</p>
+  <a class="btn dark" href="/app">Launch the demo →</a>
+</div></section>
+
+<footer><div class="wrap">
+  <span>Hackathon prototype. All projects, prices and outcomes are synthetic. Not an energy broker, legal adviser, contracting service or market-data source.</span>
+  <span>Agent messages are a labelled simulation, not sent via 1soul.</span>
+</div></footer>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('/api/buyers').then(r=>r.json()).then(bs=>{document.getElementById('buyers').innerHTML=bs.map(b=>
+  `<a class="buyer" href="/app?buyer=${encodeURIComponent(b.id)}"><b>${esc(b.name)}</b><small>${esc(b.sector)}</small><p>${esc(b.text)}</p><span class="go">Run this brief →</span></a>`).join('')});
+</script>
+</body></html>

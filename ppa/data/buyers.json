@@ -1,0 +1,97 @@
+[
+ {
+  "id": "datacentre",
+  "name": "Northwark Data Centres",
+  "sector": "Data centre · London",
+  "text": "We run a London data centre and need about 5 GWh a year, wind or solar, anywhere in GB, max £80/MWh, a 10 year deal starting in 2027.",
+  "brief": {
+   "annual_mwh": 5000,
+   "region": "GB",
+   "technologies": [
+    "wind",
+    "solar"
+   ],
+   "max_price": 80,
+   "min_term_years": 10,
+   "max_term_years": 10,
+   "start_earliest": "2027-01-01",
+   "start_latest": "2027-12-31"
+  }
+ },
+ {
+  "id": "distillery",
+  "name": "Speyside Spirits Group",
+  "sector": "Distillery · Scotland",
+  "text": "Scottish distillery group needing about 3 GWh a year from Scottish wind or hydro, max £80/MWh, 5 to 12 years, starting in 2027.",
+  "brief": {
+   "annual_mwh": 3000,
+   "region": "Scotland",
+   "technologies": [
+    "wind",
+    "hydro"
+   ],
+   "max_price": 80,
+   "min_term_years": 5,
+   "max_term_years": 12,
+   "start_earliest": "2027-01-01",
+   "start_latest": "2027-12-31"
+  }
+ },
+ {
+  "id": "retailer",
+  "name": "Greengrocer Supermarkets",
+  "sector": "Retail chain · England",
+  "text": "Supermarket chain, 12 GWh a year in England, solar first then wind, we want to pay at most £72/MWh, 10 to 15 years, start between mid 2027 and end of 2028.",
+  "brief": {
+   "annual_mwh": 12000,
+   "region": "England",
+   "technologies": [
+    "solar",
+    "wind"
+   ],
+   "max_price": 72,
+   "min_term_years": 10,
+   "max_term_years": 15,
+   "start_earliest": "2027-06-01",
+   "start_latest": "2028-12-31"
+  }
+ },
+ {
+  "id": "university",
+  "name": "Cardiff Bay University",
+  "sector": "Public sector · Wales",
+  "text": "Welsh university looking for 4 GWh a year of Welsh wind, hydro or tidal, up to £85/MWh, 10 to 20 years from 2027.",
+  "brief": {
+   "annual_mwh": 4000,
+   "region": "Wales",
+   "technologies": [
+    "wind",
+    "hydro",
+    "tidal"
+   ],
+   "max_price": 85,
+   "min_term_years": 10,
+   "max_term_years": 20,
+   "start_earliest": "2027-01-01",
+   "start_latest": "2027-12-31"
+  }
+ },
+ {
+  "id": "tight",
+  "name": "Midlands Precision Parts",
+  "sector": "Manufacturer · tight budget",
+  "text": "Small manufacturer, 2 GWh a year of solar only, but we can't pay more than £60/MWh, 5 to 10 years from 2027.",
+  "brief": {
+   "annual_mwh": 2000,
+   "region": "GB",
+   "technologies": [
+    "solar"
+   ],
+   "max_price": 60,
+   "min_term_years": 5,
+   "max_term_years": 10,
+   "start_earliest": "2027-01-01",
+   "start_latest": "2027-12-31"
+  }
+ }
+]

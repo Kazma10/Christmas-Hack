@@ -1,6 +1,7 @@
 """FastAPI backend + single-page UI. Secrets stay server-side."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -17,7 +18,10 @@ from .onesoul import get_transport, public_events
 from .screening import negotiate_all, results_from, screen_all
 
 app = FastAPI(title="PPA Matchmaker")
-INDEX = (Path(__file__).parent / "static" / "index.html").read_text()
+STATIC = Path(__file__).parent / "static"
+INDEX = (STATIC / "index.html").read_text()
+LANDING = (STATIC / "landing.html").read_text()
+BUYERS = json.loads((Path(__file__).parent / "data" / "buyers.json").read_text())
 
 
 class NegotiateRequest(BaseModel):
@@ -39,8 +43,19 @@ class ApproveRequest(BaseModel):
 
 
 @app.get("/", response_class=HTMLResponse)
+def landing():
+    return LANDING
+
+
+@app.get("/app", response_class=HTMLResponse)
 def index():
     return INDEX
+
+
+@app.get("/api/buyers")
+def buyers():
+    """Synthetic demo buyers, each a ready-made brief that exercises a different outcome."""
+    return BUYERS
 
 
 @app.get("/api/status")

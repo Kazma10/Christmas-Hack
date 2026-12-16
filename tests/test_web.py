@@ -8,11 +8,12 @@ def test_end_to_end(monkeypatch):
     monkeypatch.setenv("PPA_SCREENING", "local")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     c = TestClient(app)
-    assert c.get("/").status_code == 200
+    assert c.get("/").status_code == 200 and "Launch" in c.get("/").text
+    assert c.get("/app").status_code == 200 and len(c.get("/api/buyers").json()) == 5
     assert "price_floor" not in c.get("/api/offers").text
     brief = DEMO_BRIEF.model_dump(mode="json")
     s = c.post("/api/screen", json=brief).json()
-    assert s["executor"] == "local" and len(s["results"]) == 8
+    assert s["executor"] == "local" and len(s["results"]) == 16
     assert "price_floor" not in str(s)
     n = c.post("/api/negotiate", json={"brief": brief, "offer_id": "fenland-solar"}).json()
     d = n["deal_state"]
