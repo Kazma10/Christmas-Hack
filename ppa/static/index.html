@@ -176,6 +176,7 @@ button,a.btn{border-radius:999px;padding-left:18px;padding-right:18px}
 #cap{position:fixed;left:50%;bottom:22px;z-index:40;transform:translate(-50%,140%);max-width:min(760px,92vw);background:var(--ink);color:#eef2ec;border-radius:16px;padding:14px 20px;font-size:16px;line-height:1.4;box-shadow:0 20px 50px -15px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,.8,.2,1);display:flex;gap:12px;align-items:flex-start}
 #cap.on{transform:translate(-50%,0)}#cap i{flex:none;margin-top:6px;width:10px;height:10px;border-radius:50%;background:var(--volt)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.auto main button{pointer-events:none}
 </style></head><body>
 <header><div class="hwrap">
   <a class="brand" href="/"><span class="mark">⚡</span><b>PPA Matchmaker</b></a>
@@ -234,7 +235,7 @@ const reveal=id=>setTimeout(()=>$(id).scrollIntoView({behavior:'smooth',block:'s
 progress(0);
 let BUYERS=[], capT;
 function say(t){clearTimeout(capT);$('captext').textContent=t;$('cap').classList.toggle('on',!!t);}
-async function autoplay(){if(AUTO||!BUYERS.length)return;AUTO=true;$('auto').disabled=true;
+async function autoplay(){if(AUTO||!BUYERS.length)return;AUTO=true;$('auto').disabled=true;document.body.classList.add('auto');
   try{pickBuyer('datacentre');scrollTo({top:0,behavior:'smooth'});
     say('A buyer describes what they need: a London data centre, 5 GWh a year of wind or solar, at most £80/MWh.');await sleep(4200);
     say('Every project is screened at the same time, one Modal job each.');await $('brief').onsubmit({preventDefault(){},target:$('brief')});
@@ -246,7 +247,7 @@ async function autoplay(){if(AUTO||!BUYERS.length)return;AUTO=true;$('auto').dis
     reveal('sec4');say('Nothing unlocks until both sides approve the same terms. The buyer approves…');await sleep(2800);await approve('buyer');await sleep(2200);
     say('…and so does the provider.');await sleep(1200);await approve('provider');await sleep(1500);
     say('Term sheet unlocked. Book the intro call, or meet in person at a live 1soul event.');
-  }finally{AUTO=false;$('auto').disabled=false;capT=setTimeout(()=>say(''),9000);}}
+  }finally{AUTO=false;$('auto').disabled=false;document.body.classList.remove('auto');capT=setTimeout(()=>say(''),9000);}}
 function pickBuyer(id){const b=BUYERS.find(x=>x.id===id);if(!b)return;fill(b.brief);$('nltext').value=b.text;
   document.querySelectorAll('.persona').forEach(e=>e.classList.toggle('on',e.dataset.id===id));$('nlmsg').textContent=`${b.name}: brief filled from demo data.`;nextUp($('go'));}
 api('/api/status').then(s=>{S=s;status(s);fill(s.demo_brief);nextUp($('go'));
