@@ -170,10 +170,12 @@ def _book(deal_id: str, choose) -> dict:
     slots = deals.slots()
     try:
         ev = public_events()
-        events = ev["upcoming"] or ev["recent"]
+        events = ev["upcoming"]  # never suggest meeting at an event that has already happened
     except Exception:
         events = []
-    pick = choose(deal["terms"], [s.strftime("%a %d %b %H:%M") for s in slots], events)
+    offer = next((o for o in load_offers() if o.id == deal["terms"]["offer_id"]), None)
+    pick = choose(deal["terms"], [s.strftime("%a %d %b %H:%M") for s in slots], events,
+                  offer.region if offer else "unknown")
     slot = pick["slot"] if 0 <= pick["slot"] < len(slots) else 0
     event = events[pick["event"]] if 0 <= pick["event"] < len(events) else None
     return deals.set_booking(deal_id, {"start": slots[slot].isoformat(), "agenda": pick["agenda"],
@@ -190,7 +192,7 @@ def book(deal_id: str):
 def demo_book(deal_id: str):
     """Guided demo: replay the recorded booking decision. No Claude call."""
     try:
-        booking = {**DEMO_RUN["booking"], "start": deals.slots()[0].isoformat()}
+        booking = {**DEMO_RUN["booking"], "start": deals.slots()[0].isoformat()}  # recorded with no upcoming events
         return {**deals.set_booking(deal_id, booking), "recorded": True}
     except KeyError:
         raise HTTPException(404, "Unknown deal")

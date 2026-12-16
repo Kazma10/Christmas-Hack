@@ -296,7 +296,8 @@ async function autoplay(){if(AUTO||!BUYERS.length)return;AUTO=true;$('auto').dis
     say('…and so does the provider.');await point('.party.provider button');await approve('provider');spotEl=q('.parties');await sleep(1800);
     say('Both approved: the simulated term sheet unlocks.');await focus('.sheetwrap',1.08);await sleep(3800);
     say('A booking agent takes it from here.');await focus('.book',1.25);await point('#bookbtn');await book();
-    say('It picked the slot, a live 1soul event to meet at, and an agenda for this deal, then wrote the calendar invite.');await focus('.booking',1.15);await sleep(6500);await focus(null);
+    say(`It picked the slot and wrote an agenda for this deal into the calendar invite${deal.booking?.event?', with a 1soul event to meet at':''}.`);await focus('.booking',1.15);await sleep(5200);
+    say('Live 1soul public events are listed for meeting in person.');await focus('#soul',1.15);await sleep(3500);await focus(null);
   }finally{AUTO=false;$('auto').disabled=false;document.body.classList.remove('auto');M().style.transform='';spotEl=null;$('spot').classList.remove('on');$('cur').classList.remove('on');capT=setTimeout(()=>say(''),9000);}}
 function pickBuyer(id){const b=BUYERS.find(x=>x.id===id);if(!b)return;fill(b.brief);$('nltext').value=b.text;
   document.querySelectorAll('.persona').forEach(e=>e.classList.toggle('on',e.dataset.id===id));$('nlmsg').textContent=`${b.name}: brief filled from demo data.`;nextUp($('go'));}
@@ -332,7 +333,7 @@ $('brief').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
     const n=st=>r.results.filter(x=>x.status===st).length, ok=r.results.filter(x=>x.status!=='rejected'), rej=r.results.filter(x=>x.status==='rejected');
     $('shortlist').innerHTML=`<div class="summary"><div class="stat">Executor <b>${esc(r.executor)}</b></div><div class="stat"><b>${n('direct_fit')}</b> direct fit</div>
       <div class="stat"><b>${n('negotiable')}</b> negotiable</div><div class="stat"><b>${n('rejected')}</b> rejected</div>${speed(r.results.map(x=>x.job),r.wall_ms)}</div>`
-      +(ok.length>1?`<div class="bar"><span>Run every eligible negotiation at once, one Modal job per offer.</span><span style="display:flex;gap:8px;flex:none"><button class="ghost" id="tourbtn" onclick="tourney()" title="3 buyer strategies against every eligible offer, one Modal job each; a Claude judge explains the winner">Strategy tournament</button><button id="allbtn" onclick="negAll()">Negotiate all in parallel</button></span></div>`:'')
+      +(ok.length?`<div class="bar"><span>Run every eligible negotiation at once, one Modal job per offer.</span><span style="display:flex;gap:8px;flex:none"><button class="ghost" id="tourbtn" onclick="tourney()" title="3 buyer strategies against every eligible offer, one Modal job each; a Claude judge explains the winner">Strategy tournament</button><button id="allbtn" onclick="negAll()">Negotiate all in parallel</button></span></div>`:'')
       +(ok.length?ok.map((x,i)=>card(x).replace('class="offer"',`class="offer" style="animation-delay:${i*120}ms"`)).join(''):'<div class="empty">No eligible offers for this brief.</div>')
       +(rej.length?`<details class="rej"><summary><span>${rej.length} rejected offers</span><span class="meta toggle"></span></summary>${rej.map(row).join('')}</details>`:'');
     step('s2',true);progress(2);nextUp($('allbtn')||document.querySelector('.offer .act button'));}

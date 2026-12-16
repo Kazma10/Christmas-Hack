@@ -111,9 +111,10 @@ def buyer_response(brief, offer, proposed: float, terms_ctx: str, market: str = 
         fallback = {"price": counter, "accept": False,
                     "message": f"£{proposed:g}/MWh is above our budget. We can offer £{counter:g}/MWh on the same terms."}
     prompt = (f"The provider {offer.project} proposes £{proposed:g}/MWh. {terms_ctx} "
-              f"Your ceiling is £{brief.max_price:g}/MWh. {market} If the proposal is within your ceiling, accept it "
-              "(accept=true, price=the proposal). Otherwise make your single counteroffer at or below your ceiling "
-              "(accept=false). " + hint)
+              f"Your ceiling is £{brief.max_price:g}/MWh. {market} "
+              + (hint if strategy == "aggressive" else
+                 "If the proposal is within your ceiling, accept it (accept=true, price=the proposal). Otherwise make "
+                 "your single counteroffer at or below your ceiling (accept=false). " + hint))
     return _move(BUYER_SYSTEM, prompt, fallback)
 
 
@@ -216,8 +217,8 @@ def judge_verdict(rows: list[dict], winner: dict | None) -> dict:
 
 BOOK_SYSTEM = (
     "You are a booking agent for a synthetic renewable PPA hackathon demo. A buyer and a provider have both "
-    "approved simulated terms. Book their 30-minute intro call: pick one of the offered time slots, pick the 1soul "
-    "public event that best suits meeting in person given where the two parties are (or none if the list is "
+    "approved simulated terms. Book their 30-minute intro call: pick one of the offered time slots, pick the upcoming 1soul "
+    "public event that best suits meeting in person given where the provider project is (or -1 if the list is "
     "empty), and write a three-item agenda specific to this deal. Use only the facts given. No markdown.")
 BOOK_SCHEMA = {
     "type": "object",
@@ -231,14 +232,14 @@ BOOK_SCHEMA = {
 }
 
 
-def book_meeting(terms: dict, slots: list[str], events: list[dict]) -> dict:
+def book_meeting(terms: dict, slots: list[str], events: list[dict], provider_region: str = "unknown") -> dict:
     """Booking agent: one Claude tool call that chooses the slot, a 1soul event and an agenda."""
     fallback = {"slot": 0, "event": 0 if events else -1, "reason": "Earliest available slot.",
                 "agenda": ["Introductions and each side's goals", f"Walk through the agreed £{terms['price']:g}/MWh terms",
                            "Next steps towards a full contract"]}
     if not anthropic_enabled():
         return {**fallback, "author": "rules (Anthropic not configured)"}
-    prompt = (f"Deal: {terms['project']}, £{terms['price']:g}/MWh, {terms['annual_mwh']:,.0f} MWh/yr for "
+    prompt = (f"Provider project location: {provider_region}. Deal: {terms['project']}, £{terms['price']:g}/MWh, {terms['annual_mwh']:,.0f} MWh/yr for "
               f"{terms['term_years']} years from {terms['start_date']}. Time slots (UTC): "
               + "; ".join(f"[{i}] {s}" for i, s in enumerate(slots)) + ". 1soul public events: "
               + ("; ".join(f"[{i}] {e['title']} at {e.get('location_label') or 'unknown location'} on "
