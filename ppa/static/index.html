@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%23c9f24d%22/%3E%3Cpath%20d%3D%22M8.5%2022.5%2015%2013l2.2%206.2L23.5%209.5%22%20fill%3D%22none%22%20stroke%3D%22%230e1a14%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%2222.5%22%20r%3D%223.3%22%20fill%3D%22%230e1a14%22/%3E%3Ccircle%20cx%3D%2223.5%22%20cy%3D%229.5%22%20r%3D%223.3%22%20fill%3D%22%230e1a14%22/%3E%3C/svg%3E"><title>Gridshake</title>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2216%22%20fill%3D%22%23c9f24d%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210.5%22%20fill%3D%22none%22%20stroke%3D%22%230e1a14%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M10.8%2016.4l3.6%203.6%207-7.4%22%20fill%3D%22none%22%20stroke%3D%22%230e1a14%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E"><title>Greenlight · Green power deals, greenlit by both sides.</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -178,10 +178,11 @@ button,a.btn{border-radius:999px;padding-left:18px;padding-right:18px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .auto main button{pointer-events:none}
 #cap small{display:block;margin-top:4px;font-size:12px;opacity:.7}
+@media(min-width:901px){#cap{left:max(24px,calc(50vw - 596px));width:340px;font-size:15px;transform:translateY(140%)}#cap.on{transform:none}}
 svg.mark{width:30px;height:30px;padding:0;background:none;border-radius:0;box-shadow:none;flex:none}
 </style></head><body>
 <header><div class="hwrap">
-  <a class="brand" href="/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c9f24d"/><path d="M8.5 22.5 15 13l2.2 6.2L23.5 9.5" fill="none" stroke="#0e1a14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="22.5" r="3.3" fill="#0e1a14"/><circle cx="23.5" cy="9.5" r="3.3" fill="#0e1a14"/></svg><b>Gridshake</b></a>
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#c9f24d"/><circle cx="16" cy="16" r="10.5" fill="none" stroke="#0e1a14" stroke-width="2.2"/><path d="M10.8 16.4l3.6 3.6 7-7.4" fill="none" stroke="#0e1a14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Greenlight</b></a>
   <div class="prog" id="prog"></div>
   <button type="button" id="auto" onclick="autoplay()">▶ Guided demo</button>
   <div class="chips" id="status"></div>
@@ -318,12 +319,12 @@ async function showNeg(n,box,animate){
   const ps=n.transcript.map(m=>m.price).concat(brief.max_price), lo=Math.min(...ps)-3, hi=Math.max(...ps)+3, pos=v=>((v-lo)/(hi-lo)*100).toFixed(1);
   box.insertAdjacentHTML('beforeend',`<div class="ptrack"><div class="tr"></div><div class="ce" style="left:${pos(brief.max_price)}%"><span>Buyer ceiling £${brief.max_price}</span></div></div>`);
   const pt=box.lastElementChild, last=n.transcript.length-1;let k=0;
-  for(const m of n.transcript){const i=k++;setTimeout(()=>{if(i===last&&n.deal)pt.querySelectorAll(`.pm[data-p="${m.price}"]`).forEach(e=>e.remove());pt.insertAdjacentHTML('beforeend',`<div class="pm ${m.from} ${i===last&&n.deal?'agreed':''}" data-p="${m.price}" style="left:${pos(m.price)}%" title="${m.from} ${esc(m.kind)}"><span>${i===last&&n.deal?'Agreed ':''}£${m.price}</span></div>`)},animate?450:i*250);if(animate){th.insertAdjacentHTML('beforeend','<div class="typing"><span></span><span></span><span></span></div>');await sleep(450);
+  for(const m of n.transcript){const i=k++;setTimeout(()=>{if(!(i===last&&n.deal)&&pt.querySelector(`.pm[data-p="${m.price}"]`))return;if(i===last&&n.deal)pt.querySelectorAll(`.pm[data-p="${m.price}"]`).forEach(e=>e.remove());pt.insertAdjacentHTML('beforeend',`<div class="pm ${m.from} ${i===last&&n.deal?'agreed':''}" data-p="${m.price}" style="left:${pos(m.price)}%" title="${m.from} ${esc(m.kind)}"><span>${i===last&&n.deal?'Agreed ':''}£${m.price}</span></div>`)},animate?450:i*250);if(animate){th.insertAdjacentHTML('beforeend','<div class="typing"><span></span><span></span><span></span></div>');await sleep(450);
     th.lastElementChild.remove();}th.insertAdjacentHTML('beforeend',msg(m));}
   box.insertAdjacentHTML('beforeend',n.notes.map(x=>`<div class="note">${esc(x)}</div>`).join('')
     +(n.checks.length?'<div class="checks">'+n.checks.map(c=>`<div class="ck ${c.ok?'ok':'bad'}"><span class="i">${c.ok?'✓':'✗'}</span><div>${esc(c.name)}<div class="d">${esc(c.detail)}</div></div></div>`).join('')+'</div>':'')
     +`<div class="outcome">${n.deal?'Proposed terms ready for approval.':esc(n.reason)}</div>`);
-  step('s3',true);deal=n.deal_state;renderDeal();if(deal&&!deal.term_sheet)progress(3);}
+  step('s3',true);deal=n.deal_state;renderDeal();progress(!deal?2:deal.term_sheet?4:3);}
 let RUNS=[],REC=false;
 async function negAll(){resetBelow();sel(null);nextUp(null);reveal('sec3');
   $('nego').innerHTML='<div class="empty"><span class="spin"></span>Running every eligible negotiation in parallel…</div>';

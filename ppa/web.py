@@ -17,7 +17,7 @@ from .negotiation import negotiate
 from .onesoul import get_transport, public_events
 from .screening import negotiate_all, results_from, screen_all
 
-app = FastAPI(title="Gridshake")
+app = FastAPI(title="Greenlight")
 STATIC = Path(__file__).parent / "static"
 INDEX = (STATIC / "index.html").read_text()
 LANDING = (STATIC / "landing.html").read_text()

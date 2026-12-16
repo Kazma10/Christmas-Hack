@@ -94,7 +94,7 @@ def invite_ics(deal_id: str, now: datetime | None = None) -> str:
             f"{t['start_date']}. Terms hash {deal['terms_hash']}. Synthetic demo data; not a contract.")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//PPA Matchmaker//hackathon demo//EN", "METHOD:PUBLISH",
              "BEGIN:VEVENT", f"UID:{deal_id}@ppa-matchmaker.demo", f"DTSTAMP:{now.strftime(fmt)}",
-             "ORGANIZER;CN=Gridshake (demo):mailto:noreply@ppa-matchmaker.demo",
+             "ORGANIZER;CN=Greenlight (demo):mailto:noreply@ppa-matchmaker.demo",
              f"DTSTART:{start.strftime(fmt)}", f"DTEND:{(start + timedelta(minutes=30)).strftime(fmt)}",
              f"SUMMARY:{_ics_text('PPA intro call: buyer x ' + t['project'])}",
              f"DESCRIPTION:{_ics_text(desc)}", "END:VEVENT", "END:VCALENDAR"]

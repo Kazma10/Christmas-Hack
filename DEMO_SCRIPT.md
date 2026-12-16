@@ -9,7 +9,7 @@ Two ways to run it. Either way, open the landing page a minute early so the Moda
 
 | Time | Do | Say |
 |---|---|---|
-| 0:00 | Landing page, let the match map play once. | "Companies want to buy renewable power directly from wind and solar farms. Finding the right project and agreeing a price takes brokers weeks. Gridshake does it with AI agents in seconds." |
+| 0:00 | Landing page, let the match map play once. | "Companies want to buy renewable power directly from wind and solar farms. Finding the right project and agreeing a price takes brokers weeks. Greenlight does it with AI agents in seconds." |
 | 0:15 | Click **Try it yourself**. Click the **Northwark Data Centres** demo buyer. | "A buyer describes what they need in plain English: a London data centre, 5 GWh a year, wind or solar, at most £80 per megawatt hour. Claude turns that sentence into a structured brief." |
 | 0:30 | Click **Screen offers**. Point at the 16 tiles, then the Modal chip and the parallel stat. | "Every project is screened at the same time: 16 independent jobs on Modal, one per project. Fourteen are rejected with a reason. Two fit." |
 | 0:45 | Point at a **Why you should meet** box and the score bars. | "For each match, a Claude matchmaker agent explains why these two should meet, and the score is broken down so nothing is a black box." |
