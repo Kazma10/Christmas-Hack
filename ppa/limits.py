@@ -39,7 +39,7 @@ def claude_budget(request: Request) -> None:
         if len(_all) >= GLOBAL_PER_DAY:
             raise HTTPException(429, "Daily demo budget reached. Please try again tomorrow.")
         if len(hits) >= PER_IP_PER_HOUR:
-            wait = int(hits[0] + 3600 - now) // 60 + 1
+            wait = int(hits[0] + 3600 - now) // 60 + 1 if hits else 60
             raise HTTPException(429, f"Rate limit: {PER_IP_PER_HOUR} AI runs per hour. Try again in {wait} min.")
         hits.append(now)
         _all.append(now)

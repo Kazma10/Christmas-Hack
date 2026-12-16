@@ -87,3 +87,11 @@ def test_claude_endpoints_are_rate_limited(monkeypatch):
     monkeypatch.setattr(limits, "_client_ip", lambda request: "198.51.100.1")
     r = c.post("/api/screen", json=brief)
     assert r.status_code == 429 and "Daily" in r.json()["detail"]
+
+
+def test_zero_hourly_quota_returns_429(monkeypatch):
+    from ppa import limits
+
+    monkeypatch.setenv("PPA_SCREENING", "local")
+    monkeypatch.setattr(limits, "PER_IP_PER_HOUR", 0)
+    assert TestClient(app).post("/api/screen", json=DEMO_BRIEF.model_dump(mode="json")).status_code == 429
