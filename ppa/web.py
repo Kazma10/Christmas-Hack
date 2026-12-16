@@ -1,0 +1,90 @@
+"""FastAPI backend + single-page UI. Secrets stay server-side."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
+
+from . import agents, deals
+from .matching import load_offers, rank
+from .models import DEMO_BRIEF, BuyerBrief
+from .negotiation import negotiate
+from .onesoul import get_transport
+from .screening import results_from, screen_all
+
+app = FastAPI(title="PPA Matchmaker")
+INDEX = (Path(__file__).parent / "static" / "index.html").read_text()
+
+
+class NegotiateRequest(BaseModel):
+    brief: BuyerBrief
+    offer_id: str
+
+
+class ApproveRequest(BaseModel):
+    party: str
+    terms_hash: str
+
+
+@app.get("/", response_class=HTMLResponse)
+def index():
+    return INDEX
+
+
+@app.get("/api/status")
+def status():
+    return {
+        "data": "Synthetic GB offers, hand-authored. No live market data.",
+        "anthropic": (f"Live: {agents.model_name()}" if agents.anthropic_enabled()
+                      else "Not configured: deterministic fallback messages"),
+        "onesoul": get_transport().label,
+        "modal": {"auto": "Modal if deployed, else labelled local fallback",
+                  "local": "Local fallback (forced)", "modal": "Modal (required)"}[
+            os.environ.get("PPA_SCREENING", "auto")],
+        "demo_brief": DEMO_BRIEF.model_dump(mode="json"),
+    }
+
+
+@app.get("/api/offers")
+def offers():
+    return [o.public() for o in load_offers()]
+
+
+@app.post("/api/screen")
+def screen(brief: BuyerBrief):
+    run = screen_all(brief, load_offers())
+    ranked = rank(results_from(run))
+    jobs = {j["offer_id"]: {k: j[k] for k in ("call_id", "task_id", "elapsed_ms")} for j in run["jobs"]}
+    return {"executor": run["executor"], "note": run["note"],
+            "results": [{**r.model_dump(mode="json"), "job": jobs[r.offer_id]} for r in ranked]}
+
+
+@app.post("/api/negotiate")
+def negotiate_route(req: NegotiateRequest):
+    offer = next((o for o in load_offers() if o.id == req.offer_id), None)
+    if offer is None:
+        raise HTTPException(404, "Unknown offer")
+    out = negotiate(req.brief, offer, get_transport())
+    out["deal_state"] = deals.create(out["terms"]) if out["deal"] else None
+    return out
+
+
+@app.post("/api/deals/{deal_id}/approve")
+def approve(deal_id: str, req: ApproveRequest):
+    try:
+        return deals.approve(deal_id, req.party, req.terms_hash)
+    except KeyError:
+        raise HTTPException(404, "Unknown deal")
+    except deals.ApprovalError as e:
+        raise HTTPException(409, str(e))
+
+
+@app.get("/api/deals/{deal_id}")
+def get_deal(deal_id: str):
+    try:
+        return deals.view(deal_id)
+    except KeyError:
+        raise HTTPException(404, "Unknown deal")

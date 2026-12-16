@@ -1,4 +1,3 @@
 anthropic>=0.40
-httpx>=0.27
 fastapi[standard]>=0.115
-tzdata; sys_platform == "win32"
+pydantic>=2.7

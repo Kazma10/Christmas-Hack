@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>PPA Matchmaker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--g:#1a7f37;--a:#9a6700;--r:#cf222e;--b:#d0d7de;--m:#57606a}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;max-width:1040px;margin:0 auto;padding:1.5rem;color:#1f2328}
+h1{margin:.2rem 0}h2{margin:1.6rem 0 .6rem;font-size:1.15rem}.sub{color:var(--m);margin:0 0 1rem}
+.banner{background:#fff8c5;border:1px solid #d4a72c;border-radius:8px;padding:.5rem .8rem;font-size:.9rem}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.5rem;margin:1rem 0}
+.status div{border:1px solid var(--b);border-radius:8px;padding:.5rem .7rem;font-size:.85rem}.status b{display:block;font-size:.75rem;color:var(--m);text-transform:uppercase}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;border:1px solid var(--b);border-radius:10px;padding:1rem}
+label{font-size:.8rem;color:var(--m);display:flex;flex-direction:column;gap:.2rem}input,select{font:inherit;padding:.4rem;border:1px solid var(--b);border-radius:6px}
+button{font:inherit;padding:.5rem 1rem;border-radius:6px;border:1px solid #1f2328;background:#1f2328;color:#fff;cursor:pointer}button.sec{background:#fff;color:#1f2328}button:disabled{opacity:.4;cursor:default}
+.card{border:1px solid var(--b);border-radius:10px;padding:.8rem 1rem;margin:.6rem 0}.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.pill{display:inline-block;padding:.1rem .55rem;border-radius:999px;font-size:.75rem;font-weight:600;color:#fff}
+.direct_fit{background:var(--g)}.negotiable{background:var(--a)}.rejected{background:var(--r)}
+.job{font-family:ui-monospace,monospace;font-size:.72rem;color:var(--m)}
+table{border-collapse:collapse;font-size:.8rem;margin:.4rem 0}td{padding:.15rem .6rem .15rem 0}.bar{display:inline-block;height:7px;background:#0969da;border-radius:3px;vertical-align:middle}
+ul{margin:.3rem 0;padding-left:1.2rem;font-size:.85rem}.msg{border-left:3px solid var(--b);padding:.3rem .7rem;margin:.5rem 0;font-size:.9rem}
+.msg.provider{border-color:#8250df}.msg.buyer{border-color:#0969da}.meta{font-size:.72rem;color:var(--m)}
+.ok{color:var(--g)}.bad{color:var(--r)}pre{background:#f6f8fa;border:1px solid var(--b);border-radius:8px;padding:1rem;white-space:pre-wrap}
+.locked{color:var(--m);font-style:italic}
+</style></head><body>
+<h1>PPA Matchmaker</h1>
+<p class="sub">Buyer agent → provider agents → parallel screening on Modal → one bounded counteroffer → dual approval.</p>
+<div class="banner">Demo prototype. All projects, prices and outcomes are <b>synthetic</b>. Not an energy broker, legal adviser or contracting service.</div>
+<div class="status" id="status"></div>
+
+<h2>1. Buyer brief</h2>
+<form id="brief">
+  <label>Annual demand (MWh)<input name="annual_mwh" type="number" min="1" required></label>
+  <label>Delivery region<select name="region"><option>GB</option><option>England</option><option>Scotland</option><option>Wales</option></select></label>
+  <label>Technologies (most preferred first)<input name="technologies" placeholder="wind, solar" required></label>
+  <label>Price ceiling (£/MWh)<input name="max_price" type="number" step="0.01" min="0.01" required></label>
+  <label>Min term (years)<input name="min_term_years" type="number" min="1" required></label>
+  <label>Max term (years)<input name="max_term_years" type="number" min="1" required></label>
+  <label>Start window from<input name="start_earliest" type="date" required></label>
+  <label>Start window to<input name="start_latest" type="date" required></label>
+  <div style="display:flex;align-items:end"><button type="submit" id="go">Screen offers</button></div>
+</form>
+
+<h2>2. Screening results</h2><div id="exec" class="meta"></div><div id="results"><p class="locked">Submit a brief to screen the synthetic catalogue.</p></div>
+<h2>3. Negotiation</h2><div id="nego"><p class="locked">Pick an eligible offer above.</p></div>
+<h2>4. Approval and term sheet</h2><div id="approval"><p class="locked">No agreed terms yet.</p></div>
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let brief=null, deal=null;
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const j=await r.json(); if(!r.ok) throw new Error(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail)); return j;}
+function status(s,extra){$('status').innerHTML=[['Data',s.data],['Screening',extra||s.modal],['Agents (Anthropic)',s.anthropic],['Agent transport (1soul)',s.onesoul]]
+  .map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join('');}
+let S;
+api('/api/status').then(s=>{S=s;status(s);const f=$('brief'),d=s.demo_brief;
+  for(const [k,v] of Object.entries(d)) if(f[k]) f[k].value=Array.isArray(v)?v.join(', '):v;});
+$('brief').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+  brief=Object.fromEntries(f);brief.technologies=brief.technologies.split(',').map(t=>t.trim()).filter(Boolean);
+  for(const k of ['annual_mwh','max_price','min_term_years','max_term_years']) brief[k]=Number(brief[k]);
+  $('go').disabled=true;$('results').innerHTML='<p class="locked">Screening…</p>';$('nego').innerHTML='<p class="locked">Pick an eligible offer above.</p>';$('approval').innerHTML='<p class="locked">No agreed terms yet.</p>';
+  try{const r=await api('/api/screen',brief);status(S,r.executor==='modal'?'Live Modal: '+r.note:r.note);
+    $('exec').textContent=`Executor: ${r.executor} · ${r.results.length} independent jobs`;
+    $('results').innerHTML=r.results.map(card).join('');}
+  catch(err){$('results').innerHTML=`<p class="bad">${esc(err.message)}</p>`}finally{$('go').disabled=false}};
+function card(r){const label={direct_fit:'direct fit',negotiable:'negotiable',rejected:'rejected'}[r.status];
+  return `<div class="card"><div class="row"><div><span class="pill ${r.status}">${label}</span> <b>${esc(r.project)}</b></div>
+  <div><b>${r.score}</b>/100 ${r.status!=='rejected'?`<button class="sec" onclick="neg('${r.offer_id}')">Negotiate</button>`:''}</div></div>
+  <div class="job">job ${esc(r.job.call_id||'local thread')} · task ${esc(r.job.task_id||'n/a')} · ${r.job.elapsed_ms} ms</div>
+  <ul>${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <table>${r.factors.map(f=>`<tr><td>${esc(f.name)}</td><td><span class="bar" style="width:${f.points/f.max_points*80}px"></span></td><td>${f.points}/${f.max_points}</td><td class="meta">${esc(f.detail)}</td></tr>`).join('')}</table></div>`;}
+async function neg(id){$('nego').innerHTML='<p class="locked">Agents negotiating…</p>';$('approval').innerHTML='<p class="locked">No agreed terms yet.</p>';
+  try{const n=await api('/api/negotiate',{brief,offer_id:id});
+    $('nego').innerHTML=`<div class="card"><div class="meta">Transport: ${esc(n.transport)} · counteroffers used: ${n.counteroffers}/1</div>
+    ${n.transcript.map(m=>`<div class="msg ${m.from}"><div class="meta">${m.from} → ${m.to} · ${m.kind} · £${m.price}/MWh · written by ${esc(m.author)} · via ${m.channel}</div>${esc(m.message)}</div>`).join('')}
+    ${n.notes.map(x=>`<p class="meta">⚠ ${esc(x)}</p>`).join('')}
+    ${n.checks.length?'<b>Validator</b><ul>'+n.checks.map(c=>`<li class="${c.ok?'ok':'bad'}">${c.ok?'✓':'✗'} ${esc(c.name)} <span class="meta">(${esc(c.detail)})</span></li>`).join('')+'</ul>':''}
+    <p><b>${n.deal?'Proposed terms ready for approval.':esc(n.reason)}</b></p></div>`;
+    deal=n.deal_state;renderDeal();}
+  catch(err){$('nego').innerHTML=`<p class="bad">${esc(err.message)}</p>`}}
+async function approve(party){try{deal=await api(`/api/deals/${deal.id}/approve`,{party,terms_hash:deal.terms_hash});renderDeal();}catch(e){alert(e.message)}}
+function renderDeal(){if(!deal){$('approval').innerHTML='<p class="locked">No agreed terms yet.</p>';return}const t=deal.terms,a=deal.approvals;
+  $('approval').innerHTML=`<div class="card"><table><tr><td>Project</td><td>${esc(t.project)}</td></tr><tr><td>Price</td><td>£${t.price}/MWh</td></tr>
+  <tr><td>Volume</td><td>${t.annual_mwh.toLocaleString()} MWh/yr</td></tr><tr><td>Term</td><td>${t.term_years} years</td></tr><tr><td>Start</td><td>${t.start_date}</td></tr>
+  <tr><td>Terms hash</td><td class="job">${deal.terms_hash}</td></tr></table>
+  <div class="row" style="justify-content:flex-start"><button onclick="approve('buyer')" ${a.buyer?'disabled':''}>${a.buyer?'✓ Buyer approved':'Approve as buyer'}</button>
+  <button onclick="approve('provider')" ${a.provider?'disabled':''}>${a.provider?'✓ Provider approved':'Approve as provider'}</button></div>
+  ${deal.term_sheet?`<pre>${esc(deal.term_sheet)}</pre>`:`<p class="locked">🔒 Simulated term sheet stays locked until both parties approve these identical terms.</p>`}</div>`;}
+</script></body></html>

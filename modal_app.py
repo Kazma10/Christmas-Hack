@@ -1,40 +1,52 @@
-"""Modal deployment (owner: Person D).
+"""Modal deployment.
 
-  modal serve modal_app.py    # hot-reload dev URL
+  modal run modal_app.py      # screen the demo brief: one Modal call per offer, in parallel
+  modal serve modal_app.py    # dev URL with hot reload
   modal deploy modal_app.py   # public URL for the demo
-Needs a Modal secret named "anthropic" containing ANTHROPIC_API_KEY
-(and optionally ONESOUL_SESSION_COOKIE, ONESOUL_MOCK=0).
+
+The web app reads ANTHROPIC_API_KEY from a Modal secret named "anthropic":
+  modal secret create anthropic ANTHROPIC_API_KEY=sk-ant-...
+Set PPA_NO_ANTHROPIC=1 when deploying to skip it (agents then use labelled fallback messages).
 """
+import os
+
 import modal
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install_from_requirements("requirements.txt")
-    .add_local_python_source("soulbook", ignore=["**/__pycache__/**"])
+    .add_local_python_source("ppa", ignore=["**/__pycache__/**"])
 )
-app = modal.App("soulbook", image=image)
+app = modal.App("ppa-matchmaker", image=image)
+web_secrets = [] if os.environ.get("PPA_NO_ANTHROPIC") else [modal.Secret.from_name("anthropic")]
 
 
-@app.function(secrets=[modal.Secret.from_name("anthropic")], timeout=300)
+@app.function(timeout=60)
+def screen_offer(brief: dict, offer: dict) -> dict:
+    from ppa.screening import screen_job
+
+    return screen_job(brief, offer)
+
+
+@app.function(secrets=web_secrets, timeout=300, max_containers=1)
+@modal.concurrent(max_inputs=50)
 @modal.asgi_app()
 def web():
-    from soulbook.web import app as fastapi_app
+    from ppa import screening
+    from ppa.web import app as fastapi_app
+
+    screening.MODAL_FN = screen_offer
     return fastapi_app
 
 
-@app.function(secrets=[modal.Secret.from_name("anthropic")], timeout=300)
-def book(match_id: str) -> dict:
-    from soulbook import agent
-    return agent.run(match_id)
-
-
 @app.local_entrypoint()
-def main(match_id: str = "0b6f3c2e-1111-4a4a-9a9a-000000000001"):
-    result = book.remote(match_id)
-    print(result["summary"])
-    for step in result["trace"]:
-        if step["tool"] == "create_invite" and "ics" in step["output"]:
-            path = f"invite-{match_id[:8]}.ics"
-            with open(path, "w") as f:
-                f.write(step["output"]["ics"])
-            print(f"Calendar invite saved to {path}")
+def main():
+    from ppa.matching import load_offers
+    from ppa.models import DEMO_BRIEF
+
+    brief = DEMO_BRIEF.model_dump(mode="json")
+    offers = [o.model_dump(mode="json") for o in load_offers()]
+    calls = [(o, screen_offer.spawn(brief, o)) for o in offers]
+    for o, call in calls:
+        r = call.get()["result"]
+        print(f"{call.object_id}  {o['id']:<15} {r['status']:<11} score={r['score']:>5}  {r['reasons'][0]}")
