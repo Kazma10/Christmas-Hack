@@ -46,4 +46,52 @@ def test_meet_reason_parallel_negotiations_and_invite(monkeypatch):
     ics = c.get(f"/api/deals/{d['id']}/invite.ics")
     assert ics.status_code == 200 and ics.headers["content-type"].startswith("text/calendar")
     body = ics.text.replace("\r\n ", "")
-    assert "BEGIN:VEVENT" in body and "T100000Z" in body and "Fenland" in body
+    assert "BEGIN:VEVENT" in body and "ORGANIZER" in body and "T100000Z" in body and "Fenland" in body
+
+
+def test_parse_brief_needs_claude(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert TestClient(app).post("/api/parse_brief", json={"text": "5 GWh of wind"}).status_code == 503
+
+
+def test_onesoul_events(monkeypatch):
+    from ppa import onesoul
+
+    ev = lambda t, s: {"title": t, "starts_at": s, "status": "active", "location_label": "London", "secret": 1}
+    monkeypatch.setattr(onesoul, "_fetch_events", lambda: [ev("Old", "2020-01-01T10:00:00+00:00"),
+                                                         ev("New", "2099-01-01T10:00:00+00:00")])
+    onesoul._cache.clear()
+    r = TestClient(app).get("/api/onesoul/events").json()
+    assert [e["title"] for e in r["upcoming"]] == ["New"] and [e["title"] for e in r["recent"]] == ["Old"]
+    assert "secret" not in str(r)
+    onesoul._cache.clear()
+
+
+def test_claude_endpoints_are_rate_limited(monkeypatch):
+    from ppa import limits
+
+    monkeypatch.setenv("PPA_SCREENING", "local")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(limits, "PER_IP_PER_HOUR", 2)
+    c = TestClient(app)
+    brief = DEMO_BRIEF.model_dump(mode="json")
+    assert [c.post("/api/screen", json=brief).status_code for _ in range(3)] == [200, 200, 429]
+    assert c.post("/api/screen", json=brief, headers={"x-forwarded-for": "203.0.113.9"}).status_code == 429
+    monkeypatch.setattr(limits, "_client_ip", lambda request: "203.0.113.9")
+    assert c.post("/api/screen", json=brief).status_code == 200
+    assert c.get("/api/status").status_code == 200
+
+    limits.reset()
+    monkeypatch.setattr(limits, "GLOBAL_PER_DAY", 1)
+    assert c.post("/api/screen", json=brief).status_code == 200
+    monkeypatch.setattr(limits, "_client_ip", lambda request: "198.51.100.1")
+    r = c.post("/api/screen", json=brief)
+    assert r.status_code == 429 and "Daily" in r.json()["detail"]
+
+
+def test_zero_hourly_quota_returns_429(monkeypatch):
+    from ppa import limits
+
+    monkeypatch.setenv("PPA_SCREENING", "local")
+    monkeypatch.setattr(limits, "PER_IP_PER_HOUR", 0)
+    assert TestClient(app).post("/api/screen", json=DEMO_BRIEF.model_dump(mode="json")).status_code == 429

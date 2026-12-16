@@ -4,15 +4,16 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import agents, deals
+from .limits import claude_budget
 from .matching import load_offers, rank, screen_offer
 from .models import DEMO_BRIEF, BuyerBrief
 from .negotiation import negotiate
-from .onesoul import get_transport
+from .onesoul import get_transport, public_events
 from .screening import negotiate_all, results_from, screen_all
 
 app = FastAPI(title="PPA Matchmaker")
@@ -26,6 +27,10 @@ class NegotiateRequest(BaseModel):
 
 class NegotiateAllRequest(BaseModel):
     brief: BuyerBrief
+
+
+class ParseBriefRequest(BaseModel):
+    text: str = Field(min_length=3, max_length=1000)
 
 
 class ApproveRequest(BaseModel):
@@ -57,18 +62,18 @@ def offers():
     return [o.public() for o in load_offers()]
 
 
-@app.post("/api/screen")
+@app.post("/api/screen", dependencies=[Depends(claude_budget)])
 def screen(brief: BuyerBrief):
     run = screen_all(brief, load_offers())
     ranked = rank(results_from(run))
     jobs = {j["offer_id"]: j for j in run["jobs"]}
-    return {"executor": run["executor"], "note": run["note"],
+    return {"executor": run["executor"], "note": run["note"], "wall_ms": run["wall_ms"],
             "results": [{**r.model_dump(mode="json"), "meet": jobs[r.offer_id]["meet"],
                          "job": {k: jobs[r.offer_id][k] for k in ("call_id", "task_id", "elapsed_ms")}}
                         for r in ranked]}
 
 
-@app.post("/api/negotiate")
+@app.post("/api/negotiate", dependencies=[Depends(claude_budget)])
 def negotiate_route(req: NegotiateRequest):
     offer = next((o for o in load_offers() if o.id == req.offer_id), None)
     if offer is None:
@@ -78,7 +83,7 @@ def negotiate_route(req: NegotiateRequest):
     return out
 
 
-@app.post("/api/negotiate_all")
+@app.post("/api/negotiate_all", dependencies=[Depends(claude_budget)])
 def negotiate_all_route(req: NegotiateAllRequest):
     eligible = [o for o in load_offers() if screen_offer(req.brief, o).status != "rejected"]
     run = negotiate_all(req.brief, eligible)
@@ -86,7 +91,7 @@ def negotiate_all_route(req: NegotiateAllRequest):
     for j in run["jobs"]:
         j["deal_state"] = deals.create(j["terms"]) if j["deal"] else None
         outcomes.append(j)
-    return {"executor": run["executor"], "note": run["note"], "outcomes": outcomes}
+    return {"executor": run["executor"], "note": run["note"], "wall_ms": run["wall_ms"], "outcomes": outcomes}
 
 
 @app.post("/api/deals/{deal_id}/approve")
@@ -117,3 +122,22 @@ def invite(deal_id: str):
         raise HTTPException(409, str(e))
     return Response(ics, media_type="text/calendar",
                     headers={"Content-Disposition": f'attachment; filename="ppa-intro-{deal_id}.ics"'})
+
+
+@app.post("/api/parse_brief", dependencies=[Depends(claude_budget)])
+def parse_brief(req: ParseBriefRequest):
+    if not agents.anthropic_enabled():
+        raise HTTPException(503, "Claude is not configured; fill in the form instead")
+    try:
+        return {"brief": agents.parse_brief(req.text, DEMO_BRIEF.model_dump(mode="json")),
+                "author": f"anthropic:{agents.model_name()}"}
+    except Exception as e:
+        raise HTTPException(422, f"Could not turn that into a brief ({type(e).__name__}); try rephrasing")
+
+
+@app.get("/api/onesoul/events")
+def onesoul_events():
+    try:
+        return public_events()
+    except Exception as e:
+        raise HTTPException(502, f"1soul events API unavailable ({type(e).__name__})")

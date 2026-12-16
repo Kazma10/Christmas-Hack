@@ -95,7 +95,7 @@ def provider_decision(offer, counter: float, terms_ctx: str) -> dict:
 MATCH_SYSTEM = (
     "You are a matchmaker agent for a synthetic renewable PPA hackathon demo. In one or two short sentences, "
     "tell the buyer and the provider the most compelling reason they should meet. Use only the facts given. "
-    "Never mention or guess a provider price floor.")
+    "Never mention or guess a provider price floor. Plain text only: no markdown, labels or bullet points.")
 
 
 def meet_reason(brief: dict, offer: dict, result: dict) -> dict:
@@ -119,9 +119,33 @@ def meet_reason(brief: dict, offer: dict, result: dict) -> dict:
         resp = anthropic.Anthropic().messages.create(
             model=model_name(), max_tokens=1024, system=MATCH_SYSTEM,
             messages=[{"role": "user", "content": prompt}])
-        text = "".join(b.text for b in resp.content if b.type == "text").strip()
+        text = "".join(b.text for b in resp.content if b.type == "text").replace("**", "").strip()
         if not text or resp.stop_reason != "end_turn":
             return {"text": fallback, "author": f"rules (Anthropic reply incomplete: {resp.stop_reason})"}
         return {"text": text, "author": f"anthropic:{model_name()}"}
     except Exception as e:
         return {"text": fallback, "author": f"rules (Anthropic error: {type(e).__name__})"}
+
+
+BRIEF_SYSTEM = (
+    "You turn a corporate buyer's plain-English description of their renewable power needs into a structured "
+    "PPA buyer brief for a synthetic hackathon demo. Region is one of GB, England, Scotland, Wales (GB if unsure). "
+    "Technologies are lowercase words such as wind, solar, hydro, most preferred first. Convert GWh to MWh. "
+    "Where the text says nothing, use these defaults: {defaults}. Ranges must stay valid: if the text "
+    "sets only one end of a term or start range, adjust the other end so min <= max.")
+
+
+def parse_brief(text: str, defaults: dict) -> dict:
+    """Plain-English needs -> BuyerBrief fields via a Claude tool call. Raises if Claude is unavailable."""
+    import anthropic
+
+    from .models import BuyerBrief
+
+    schema = BuyerBrief.model_json_schema()
+    resp = anthropic.Anthropic().messages.create(
+        model=model_name(), max_tokens=1024, system=BRIEF_SYSTEM.format(defaults=defaults),
+        tools=[{"name": "set_brief", "description": "Fill in the buyer brief", "input_schema": schema}],
+        tool_choice={"type": "auto"},
+        messages=[{"role": "user", "content": text + "\n\nReply only by calling the set_brief tool."}])
+    block = next(b for b in resp.content if b.type == "tool_use")
+    return BuyerBrief(**{**defaults, **block.input}).model_dump(mode="json")
