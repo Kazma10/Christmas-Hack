@@ -28,7 +28,8 @@ def screen_offer(brief: dict, offer: dict) -> dict:
     return screen_job(brief, offer)
 
 
-@app.function(secrets=web_secrets, timeout=300, max_containers=1)
+# One long-lived container: deal approvals live in memory, so keep it warm between steps of a demo.
+@app.function(secrets=web_secrets, timeout=300, max_containers=1, scaledown_window=1800)
 @modal.concurrent(max_inputs=50)
 @modal.asgi_app()
 def web():
