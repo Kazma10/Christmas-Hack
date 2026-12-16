@@ -399,8 +399,9 @@ $('agentform').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new Fo
 $('buyerform').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),b={...f,technologies:f.technologies.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean)};
   for(const k of ['annual_mwh','max_price','min_term_years','max_term_years'])b[k]=Number(b[k]);
   if(b.min_term_years>b.max_term_years||b.start_earliest>b.start_latest){$('buyermsg').textContent='Check the ranges: min term and start must not be after max.';return}
+  if(MYBUYERS.length>=8){$('buyermsg').textContent='You can have up to 8 buyers; delete one first.';return}
   const {name,sector,text,...br}=b, nb={id:uid('mybuyer'),name:name.trim(),sector:sector.trim(),text:text.trim(),brief:br};
-  MYBUYERS=[...MYBUYERS,nb].slice(-8);SAVE('gl-buyers',MYBUYERS);personas();pickBuyer(nb.id);$('cfg').close();};
+  MYBUYERS=[...MYBUYERS,nb];SAVE('gl-buyers',MYBUYERS);personas();pickBuyer(nb.id);$('cfg').close();};
 $('provform').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
   for(const k of ['available_mwh','asking_price','price_floor','min_term_years','max_term_years'])f[k]=Number(f[k]);
   if(f.price_floor>f.asking_price){$('provmsg').textContent='The floor must be at or below the asking price.';return}
