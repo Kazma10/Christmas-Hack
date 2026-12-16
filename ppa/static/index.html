@@ -307,9 +307,9 @@ function speed(jobs,wall){const work=jobs.reduce((a,j)=>a+(j.elapsed_ms||0),0);i
   return `<div class="stat" title="Sum of per-job time vs. end-to-end time for the whole batch">${(work/1000).toFixed(1)}s of agent work in <b>${(wall/1000).toFixed(1)}s</b> · <b>${(work/wall).toFixed(1)}×</b> parallel</div>`;}
 let brief=null, deal=null, S, OFFERS=null, CAT=null, AUTO=false;
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, SAVE=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let MYBUYERS=LS('gl-buyers',[]), MYPROV=LS('gl-providers',[]), AGENTS={buyer_style:'balanced',provider_style:'balanced',buyer_notes:'',provider_notes:'',...LS('gl-agents',{})}, BUYERNAME='';
+let MYBUYERS=LS('gl-buyers',[]), MYPROV=LS('gl-providers',[]), AGENTS={buyer_style:'balanced',provider_style:'balanced',buyer_notes:'',provider_notes:'',...LS('gl-agents',{})}, BUYERNAME='', RUNNAME='';
 // Live runs carry the user's own projects and agent settings; the guided demo replays the recorded catalogue run.
-const ctx=()=>AUTO?{}:{custom_offers:MYPROV,agents:{...AGENTS,buyer_name:BUYERNAME}};
+const ctx=()=>AUTO?{}:{custom_offers:MYPROV,agents:{...AGENTS,buyer_name:RUNNAME}};
 const pub=o=>{const {price_floor,...rest}=o;return rest;};
 async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
   const j=await r.json(); if(!r.ok) throw new Error(typeof j.detail==='string'?j.detail:Array.isArray(j.detail)?j.detail.map(d=>(d.loc||[]).slice(-1)[0]+': '+d.msg).join('; '):JSON.stringify(j.detail)); return j;}
@@ -419,7 +419,7 @@ const step=(id,on)=>$(id).classList.toggle('done',on);
 function resetBelow(){$('nego').innerHTML='<div class="empty">Pick an eligible offer above.</div>';$('negmeta').textContent='';
   $('approval').innerHTML='<div class="empty">No agreed terms yet.</div>';step('s3',false);step('s4',false);deal=null;progress(1);}
 $('brief').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
-  brief=Object.fromEntries(f);brief.technologies=brief.technologies.split(',').map(t=>t.trim()).filter(Boolean);
+  brief=Object.fromEntries(f);RUNNAME=BUYERNAME;brief.technologies=brief.technologies.split(',').map(t=>t.trim()).filter(Boolean);
   for(const k of ['annual_mwh','max_price','min_term_years','max_term_years']) brief[k]=Number(brief[k]);
   $('go').disabled=true;resetBelow();step('s2',false);nextUp(null);
   try{CAT=CAT||await api('/api/offers');OFFERS=AUTO?CAT:CAT.concat(MYPROV.map(pub));
