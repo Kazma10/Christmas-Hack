@@ -33,7 +33,7 @@ def main(match_id: str = "0b6f3c2e-1111-4a4a-9a9a-000000000001"):
     result = book.remote(match_id)
     print(result["summary"])
     for step in result["trace"]:
-        if step["tool"] == "create_invite":
+        if step["tool"] == "create_invite" and "ics" in step["output"]:
             path = f"invite-{match_id[:8]}.ics"
             with open(path, "w") as f:
                 f.write(step["output"]["ics"])
