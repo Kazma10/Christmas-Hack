@@ -20,10 +20,10 @@ Matches synthetic renewable generators with commercial buyers looking for a powe
 ## 2-minute demo script
 
 1. **0:00 Problem (15s).** Corporate buyers want renewable PPAs; matching them with generators is slow and opaque.
-2. **0:15 Brief + screening (30s).** Open the live URL, keep the demo brief (5,000 MWh/yr, wind/solar, £80 ceiling, 10 yrs), click **Screen offers**. Point at the status chips (Modal, Claude), the 8 Modal call ids, the parallel speedup, the explainable score bars and the 6 rejected offers with reasons.
+2. **0:15 Brief + screening (30s).** Open the live URL, type "London data centre, about 5 GWh a year, wind or solar, max £80/MWh, 10 years from 2027" and click **Fill brief with Claude**, then **Screen offers**. Point at the status chips (Modal, Claude), the 8 Modal call ids, the parallel speedup, the explainable score bars and the 6 rejected offers with reasons.
 3. **0:45 Matchmaker (15s).** Read one Claude **"Why you should meet"** line.
 4. **1:00 Agents negotiate (30s).** Click **Negotiate all in parallel**: one Modal job per offer, each a Claude buyer vs provider negotiation. Open Fenland: £82 ask → £78 counter → accepted, with every validator check green. Mention the provider's floor never reaches the browser.
-5. **1:30 Approval + booking (20s).** Approve as buyer (still locked), approve as provider (term sheet unlocks), click **Book intro call**.
+5. **1:30 Approval + booking (20s).** Approve as buyer (still locked), approve as provider (term sheet unlocks), click **Book intro call** and show the live 1soul events card.
 6. **1:50 Close (10s).** Synthetic data, simulated term sheet, 1soul transport simulated; real Modal + Claude.
 
 ## Quick start (no keys needed)
