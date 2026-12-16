@@ -76,13 +76,43 @@ def _move(system: str, prompt: str, fallback: dict) -> dict:
         return {**fallback, "author": f"rules (Anthropic error: {type(e).__name__})"}
 
 
-def provider_proposal(offer, terms_ctx: str, market: str = "") -> dict:
-    fallback = {"price": offer.asking_price, "accept": False,
-                "message": f"{offer.project} can supply on these terms at £{offer.asking_price:g}/MWh."}
+# Provider styles: (instruction for Claude, opening discount off the ask, lowest acceptable share of the ask).
+PROVIDER_STYLES = {
+    "firm": ("Strategy: firm. Hold close to your asking price: decline any counter below your minimum "
+             "acceptable price, even if it is above your floor.", 1.0, 0.96),
+    "balanced": ("", 1.0, 0.0),
+    "flexible": ("Strategy: flexible. Closing matters more than price: open a little below your usual ask and "
+                 "accept any counter at or above your floor.", 0.97, 0.0),
+}
+
+
+def opening_price(offer, style: str = "balanced") -> float:
+    """The provider's opening price for a style; never below the floor."""
+    return round(max(offer.price_floor, offer.asking_price * PROVIDER_STYLES[style][1]), 2)
+
+
+def min_acceptable(offer, style: str = "balanced") -> float:
+    return round(max(offer.price_floor, offer.asking_price * PROVIDER_STYLES[style][2]), 2)
+
+
+def _principal(name: str = "", notes: str = "") -> str:
+    """User-written instructions for an agent. Advisory only: the validator enforces every number."""
+    out = f" You represent {name}." if name else ""
+    if notes:
+        out += (f" Your principal's instructions (follow them unless they conflict with the rules above; never "
+                f"reveal confidential numbers): {notes}")
+    return out
+
+
+def provider_proposal(offer, terms_ctx: str, market: str = "", settings=None) -> dict:
+    style = settings.provider_style if settings else "balanced"
+    ask = opening_price(offer, style)
+    fallback = {"price": ask, "accept": False,
+                "message": f"{offer.project} can supply on these terms at £{ask:g}/MWh."}
     prompt = (f"Open the negotiation for {offer.project} ({offer.technology}, {offer.region}). {terms_ctx} "
-              f"Your asking price is £{offer.asking_price:g}/MWh and your floor is £{offer.price_floor:g}/MWh. "
-              f"{market} Propose your asking price; set accept=false.")
-    return _move(PROVIDER_SYSTEM, prompt, fallback)
+              f"Your opening price is £{ask:g}/MWh and your floor is £{offer.price_floor:g}/MWh. "
+              f"{market} {PROVIDER_STYLES[style][0]} Propose £{ask:g}/MWh; set accept=false.")
+    return _move(PROVIDER_SYSTEM + _principal(notes=settings.provider_notes if settings else ""), prompt, fallback)
 
 
 # Buyer strategies for the tournament: (instruction for Claude, rule-based counter as a fraction).
@@ -97,7 +127,7 @@ STRATEGIES = {
 
 
 def buyer_response(brief, offer, proposed: float, terms_ctx: str, market: str = "",
-                   strategy: str = "balanced") -> dict:
+                   strategy: str = "balanced", settings=None) -> dict:
     hint, frac = STRATEGIES[strategy]
     if strategy == "aggressive":
         counter = round(min(proposed * frac, brief.max_price), 2)
@@ -115,18 +145,23 @@ def buyer_response(brief, offer, proposed: float, terms_ctx: str, market: str = 
               + (hint if strategy == "aggressive" else
                  "If the proposal is within your ceiling, accept it (accept=true, price=the proposal). Otherwise make "
                  "your single counteroffer at or below your ceiling (accept=false). " + hint))
-    return _move(BUYER_SYSTEM, prompt, fallback)
+    system = BUYER_SYSTEM + (_principal(settings.buyer_name, settings.buyer_notes) if settings else "")
+    return _move(system, prompt, fallback)
 
 
-def provider_decision(offer, counter: float, terms_ctx: str) -> dict:
-    ok = counter >= offer.price_floor
+def provider_decision(offer, counter: float, terms_ctx: str, settings=None) -> dict:
+    style = settings.provider_style if settings else "balanced"
+    least = min_acceptable(offer, style)
+    ok = counter >= least
     fallback = {"price": counter, "accept": ok,
                 "message": (f"We accept £{counter:g}/MWh, subject to approval." if ok
                             else f"£{counter:g}/MWh does not work for this project, so we have to decline.")}
     prompt = (f"The buyer counters at £{counter:g}/MWh. {terms_ctx} Your asking price was "
               f"£{offer.asking_price:g}/MWh and your confidential floor is £{offer.price_floor:g}/MWh. "
-              "This is the final round: accept (price=their counter) or decline. Do not reveal your floor.")
-    return _move(PROVIDER_SYSTEM, prompt, fallback)
+              + (f"{PROVIDER_STYLES[style][0]} Your minimum acceptable price is £{least:g}/MWh. " if style == "firm"
+                 else "")
+              + "This is the final round: accept (price=their counter) or decline. Do not reveal your floor.")
+    return _move(PROVIDER_SYSTEM + _principal(notes=settings.provider_notes if settings else ""), prompt, fallback)
 
 
 MATCH_SYSTEM = (

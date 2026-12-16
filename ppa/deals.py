@@ -23,9 +23,9 @@ def terms_hash(terms: dict) -> str:
     return hashlib.sha256(json.dumps(terms, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def create(terms: dict) -> dict:
+def create(terms: dict, region: str = "unknown") -> dict:
     deal = {"id": uuid.uuid4().hex[:12], "terms": terms, "terms_hash": terms_hash(terms),
-            "approvals": {p: None for p in PARTIES}}
+            "approvals": {p: None for p in PARTIES}, "region": region}
     with _lock:
         _deals[deal["id"]] = deal
         while len(_deals) > MAX_DEALS:  # demo store: drop the oldest so memory stays bounded
@@ -50,6 +50,7 @@ def view(deal_id: str) -> dict:
     deal = _deals[deal_id]
     both = all(deal["approvals"][p] == deal["terms_hash"] for p in PARTIES)
     return {**{k: deal[k] for k in ("id", "terms", "terms_hash")}, "booking": deal.get("booking"),
+            "region": deal.get("region", "unknown"),
             "approvals": {p: deal["approvals"][p] is not None for p in PARTIES},
             "term_sheet": term_sheet(deal["terms"]) if both else None}
 

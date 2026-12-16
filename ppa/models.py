@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 GB_NATIONS = {"England", "Scotland", "Wales"}
 
@@ -45,6 +45,41 @@ class ProviderOffer(BaseModel):
     def public(self) -> dict:
         """Offer as shown to the buyer side: the floor stays inside the matching engine."""
         return self.model_dump(mode="json", exclude={"price_floor"})
+
+
+class CustomOffer(ProviderOffer):
+    """A provider project created in the browser. Bounded so it cannot be used to blow up a run."""
+    id: str = Field(pattern=r"^custom-[a-z0-9-]{1,40}$")
+    project: str = Field(min_length=2, max_length=60)
+    technology: Literal["wind", "solar", "hydro", "tidal"]
+    region: Literal["England", "Scotland", "Wales", "Northern Ireland"]
+    available_mwh: float = Field(gt=0, le=1_000_000)
+    asking_price: float = Field(gt=0, le=500)
+    price_floor: float = Field(gt=0, le=500)
+    min_term_years: int = Field(ge=1, le=30)
+    max_term_years: int = Field(ge=1, le=30)
+
+    @model_validator(mode="after")
+    def _consistent(self):
+        if self.price_floor > self.asking_price:
+            raise ValueError("price_floor must be <= asking_price")
+        if self.min_term_years > self.max_term_years:
+            raise ValueError("min_term_years must be <= max_term_years")
+        return self
+
+
+class AgentSettings(BaseModel):
+    """How each side's agent behaves. Styles change the agent's brief; the validator still enforces every rule."""
+    buyer_name: str = Field("", max_length=60)
+    buyer_style: Literal["aggressive", "balanced", "cooperative"] = "balanced"
+    buyer_notes: str = Field("", max_length=300)
+    provider_style: Literal["firm", "balanced", "flexible"] = "balanced"
+    provider_notes: str = Field("", max_length=300)
+
+    @field_validator("buyer_name", "buyer_notes", "provider_notes")
+    @classmethod
+    def _clean(cls, v: str) -> str:
+        return " ".join(v.split())
 
 
 Status = Literal["direct_fit", "negotiable", "rejected"]

@@ -5,14 +5,14 @@ import json
 import os
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Body, Depends, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from . import agents, deals
 from .limits import claude_budget
 from .matching import load_offers, rank, screen_offer
-from .models import DEMO_BRIEF, BuyerBrief
+from .models import DEMO_BRIEF, AgentSettings, BuyerBrief, CustomOffer
 from .negotiation import negotiate
 from .onesoul import get_transport, public_events
 from .screening import negotiate_all, results_from, screen_all, tournament
@@ -25,13 +25,31 @@ BUYERS = json.loads((Path(__file__).parent / "data" / "buyers.json").read_text()
 DEMO_RUN = json.loads((Path(__file__).parent / "data" / "demo_run.json").read_text())
 
 
-class NegotiateRequest(BaseModel):
+class Market(BaseModel):
+    """The synthetic catalogue plus up to 5 provider projects the user created, and their agent settings."""
     brief: BuyerBrief
+    custom_offers: list[CustomOffer] = Field(default_factory=list, max_length=5)
+    agents: AgentSettings = Field(default_factory=AgentSettings)
+
+    @model_validator(mode="after")
+    def _unique(self):
+        if len({o.id for o in self.custom_offers}) != len(self.custom_offers):
+            raise ValueError("custom offer ids must be unique")
+        return self
+
+    def offers(self):
+        return load_offers() + list(self.custom_offers)
+
+    def eligible(self):
+        return [o for o in self.offers() if screen_offer(self.brief, o).status != "rejected"]
+
+
+class NegotiateRequest(Market):
     offer_id: str
 
 
-class NegotiateAllRequest(BaseModel):
-    brief: BuyerBrief
+class NegotiateAllRequest(Market):
+    pass
 
 
 class ParseBriefRequest(BaseModel):
@@ -87,16 +105,14 @@ def demo_screen():
 @app.post("/api/demo/negotiate_all")
 def demo_negotiate_all():
     """Guided demo: replay the recorded negotiations; approvals on the resulting deals are live."""
-    outcomes = [{**o, "deal_state": deals.create(o["terms"]) if o["deal"] else None}
-                for o in DEMO_RUN["negotiate_all"]["outcomes"]]
+    outcomes = [{**o, "deal_state": _deal(o, load_offers())} for o in DEMO_RUN["negotiate_all"]["outcomes"]]
     return {**DEMO_RUN["negotiate_all"], "outcomes": outcomes, "recorded": True}
 
 
 @app.post("/api/demo/tournament")
 def demo_tournament():
     """Guided demo: replay the recorded strategy tournament; approvals on the resulting deals are live."""
-    outcomes = [{**o, "deal_state": deals.create(o["terms"]) if o["deal"] else None}
-                for o in DEMO_RUN["tournament"]["outcomes"]]
+    outcomes = [{**o, "deal_state": _deal(o, load_offers())} for o in DEMO_RUN["tournament"]["outcomes"]]
     return {**DEMO_RUN["tournament"], "outcomes": outcomes, "recorded": True}
 
 
@@ -109,8 +125,13 @@ def warm():
 
 
 @app.post("/api/screen", dependencies=[Depends(claude_budget)])
-def screen(brief: BuyerBrief):
-    run = screen_all(brief, load_offers())
+def screen(body: dict = Body(...)):
+    """Body is either a bare brief or a Market ({brief, custom_offers, agents})."""
+    try:
+        req = Market(**body) if "brief" in body else Market(brief=body)
+    except ValidationError as e:
+        raise HTTPException(422, e.errors(include_url=False, include_context=False))
+    run = screen_all(req.brief, req.offers())
     ranked = rank(results_from(run))
     jobs = {j["offer_id"]: j for j in run["jobs"]}
     return {"executor": run["executor"], "note": run["note"], "wall_ms": run["wall_ms"],
@@ -121,21 +142,28 @@ def screen(brief: BuyerBrief):
 
 @app.post("/api/negotiate", dependencies=[Depends(claude_budget)])
 def negotiate_route(req: NegotiateRequest):
-    offer = next((o for o in load_offers() if o.id == req.offer_id), None)
+    offer = next((o for o in req.offers() if o.id == req.offer_id), None)
     if offer is None:
         raise HTTPException(404, "Unknown offer")
-    out = negotiate(req.brief, offer, get_transport())
-    out["deal_state"] = deals.create(out["terms"]) if out["deal"] else None
+    out = negotiate(req.brief, offer, get_transport(), settings=req.agents)
+    out["deal_state"] = _deal(out, [offer])
     return out
+
+
+def _deal(outcome: dict, offers) -> dict | None:
+    if not outcome["deal"]:
+        return None
+    region = next((o.region for o in offers if o.id == outcome["offer_id"]), "unknown")
+    return deals.create(outcome["terms"], region)
 
 
 @app.post("/api/negotiate_all", dependencies=[Depends(claude_budget)])
 def negotiate_all_route(req: NegotiateAllRequest):
-    eligible = [o for o in load_offers() if screen_offer(req.brief, o).status != "rejected"]
-    run = negotiate_all(req.brief, eligible)
+    eligible = req.eligible()
+    run = negotiate_all(req.brief, eligible, req.agents)
     outcomes = []
     for j in run["jobs"]:
-        j["deal_state"] = deals.create(j["terms"]) if j["deal"] else None
+        j["deal_state"] = _deal(j, eligible)
         outcomes.append(j)
     return {"executor": run["executor"], "note": run["note"], "wall_ms": run["wall_ms"], "outcomes": outcomes}
 
@@ -143,14 +171,15 @@ def negotiate_all_route(req: NegotiateAllRequest):
 @app.post("/api/tournament", dependencies=[Depends(claude_budget)])
 def tournament_route(req: NegotiateAllRequest):
     """Every buyer strategy against every eligible offer in parallel; cheapest deal wins, Claude explains."""
-    eligible = [o for o in load_offers() if screen_offer(req.brief, o).status != "rejected"]
-    run = tournament(req.brief, eligible)
-    return {"executor": run["executor"], "note": run["note"], "wall_ms": run["wall_ms"], **_judge(run["jobs"])}
+    eligible = req.eligible()
+    run = tournament(req.brief, eligible, req.agents)
+    return {"executor": run["executor"], "note": run["note"], "wall_ms": run["wall_ms"],
+            **_judge(run["jobs"], eligible)}
 
 
-def _judge(jobs: list[dict]) -> dict:
+def _judge(jobs: list[dict], offers) -> dict:
     for j in jobs:
-        j["deal_state"] = deals.create(j["terms"]) if j["deal"] else None
+        j["deal_state"] = _deal(j, offers)
     rows = [{"strategy": j["strategy"], "project": j["project"], "deal": j["deal"],
              "price": j["terms"]["price"] if j["deal"] else None} for j in jobs]
     done = [i for i, r in enumerate(rows) if r["deal"]]
@@ -173,9 +202,7 @@ def _book(deal_id: str, choose) -> dict:
         events = ev["upcoming"]  # never suggest meeting at an event that has already happened
     except Exception:
         events = []
-    offer = next((o for o in load_offers() if o.id == deal["terms"]["offer_id"]), None)
-    pick = choose(deal["terms"], [s.strftime("%a %d %b %H:%M") for s in slots], events,
-                  offer.region if offer else "unknown")
+    pick = choose(deal["terms"], [s.strftime("%a %d %b %H:%M") for s in slots], events, deal["region"])
     slot = pick["slot"] if 0 <= pick["slot"] < len(slots) else 0
     event = events[pick["event"]] if 0 <= pick["event"] < len(events) else None
     return deals.set_booking(deal_id, {"start": slots[slot].isoformat(), "agenda": pick["agenda"],
