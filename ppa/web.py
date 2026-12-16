@@ -15,7 +15,7 @@ from .matching import load_offers, rank, screen_offer
 from .models import DEMO_BRIEF, BuyerBrief
 from .negotiation import negotiate
 from .onesoul import get_transport, public_events
-from .screening import negotiate_all, results_from, screen_all
+from .screening import negotiate_all, results_from, screen_all, tournament
 
 app = FastAPI(title="Greenlight")
 STATIC = Path(__file__).parent / "static"
@@ -92,6 +92,14 @@ def demo_negotiate_all():
     return {**DEMO_RUN["negotiate_all"], "outcomes": outcomes, "recorded": True}
 
 
+@app.post("/api/demo/tournament")
+def demo_tournament():
+    """Guided demo: replay the recorded strategy tournament; approvals on the resulting deals are live."""
+    outcomes = [{**o, "deal_state": deals.create(o["terms"]) if o["deal"] else None}
+                for o in DEMO_RUN["tournament"]["outcomes"]]
+    return {**DEMO_RUN["tournament"], "outcomes": outcomes, "recorded": True}
+
+
 @app.post("/api/warm")
 def warm():
     """Called on page load so the first screening does not wait for Modal cold starts."""
@@ -130,6 +138,64 @@ def negotiate_all_route(req: NegotiateAllRequest):
         j["deal_state"] = deals.create(j["terms"]) if j["deal"] else None
         outcomes.append(j)
     return {"executor": run["executor"], "note": run["note"], "wall_ms": run["wall_ms"], "outcomes": outcomes}
+
+
+@app.post("/api/tournament", dependencies=[Depends(claude_budget)])
+def tournament_route(req: NegotiateAllRequest):
+    """Every buyer strategy against every eligible offer in parallel; cheapest deal wins, Claude explains."""
+    eligible = [o for o in load_offers() if screen_offer(req.brief, o).status != "rejected"]
+    run = tournament(req.brief, eligible)
+    return {"executor": run["executor"], "note": run["note"], "wall_ms": run["wall_ms"], **_judge(run["jobs"])}
+
+
+def _judge(jobs: list[dict]) -> dict:
+    for j in jobs:
+        j["deal_state"] = deals.create(j["terms"]) if j["deal"] else None
+    rows = [{"strategy": j["strategy"], "project": j["project"], "deal": j["deal"],
+             "price": j["terms"]["price"] if j["deal"] else None} for j in jobs]
+    done = [i for i, r in enumerate(rows) if r["deal"]]
+    winner = min(done, key=lambda i: rows[i]["price"]) if done else None
+    return {"outcomes": jobs, "winner": winner,
+            "verdict": agents.judge_verdict(rows, rows[winner] if winner is not None else None)}
+
+
+def _book(deal_id: str, choose) -> dict:
+    """Shared by the live and replayed booking: validate the deal, let `choose` pick, store the result."""
+    try:
+        deal = deals.view(deal_id)
+    except KeyError:
+        raise HTTPException(404, "Unknown deal")
+    if not deal["term_sheet"]:
+        raise HTTPException(409, "both parties must approve the terms before booking an intro call")
+    slots = deals.slots()
+    try:
+        ev = public_events()
+        events = ev["upcoming"] or ev["recent"]
+    except Exception:
+        events = []
+    pick = choose(deal["terms"], [s.strftime("%a %d %b %H:%M") for s in slots], events)
+    slot = pick["slot"] if 0 <= pick["slot"] < len(slots) else 0
+    event = events[pick["event"]] if 0 <= pick["event"] < len(events) else None
+    return deals.set_booking(deal_id, {"start": slots[slot].isoformat(), "agenda": pick["agenda"],
+                                       "reason": pick["reason"], "event": event, "author": pick["author"]})
+
+
+@app.post("/api/deals/{deal_id}/book", dependencies=[Depends(claude_budget)])
+def book(deal_id: str):
+    """Booking agent: Claude picks the slot, a live 1soul event and an agenda, then the invite reflects it."""
+    return _book(deal_id, agents.book_meeting)
+
+
+@app.post("/api/demo/book/{deal_id}")
+def demo_book(deal_id: str):
+    """Guided demo: replay the recorded booking decision. No Claude call."""
+    try:
+        booking = {**DEMO_RUN["booking"], "start": deals.slots()[0].isoformat()}
+        return {**deals.set_booking(deal_id, booking), "recorded": True}
+    except KeyError:
+        raise HTTPException(404, "Unknown deal")
+    except deals.ApprovalError as e:
+        raise HTTPException(409, str(e))
 
 
 @app.post("/api/deals/{deal_id}/approve")

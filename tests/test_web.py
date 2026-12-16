@@ -112,3 +112,39 @@ def test_guided_demo_replays_a_recorded_run_without_claude(monkeypatch):
     deal = next(o["deal_state"] for o in n["outcomes"] if o["deal"])
     assert c.post(f"/api/deals/{deal['id']}/approve",
                   json={"party": "buyer", "terms_hash": deal["terms_hash"]}).json()["term_sheet"] is None
+
+
+def test_tournament_and_booking_agent(monkeypatch):
+    from ppa import onesoul
+
+    monkeypatch.setenv("PPA_SCREENING", "local")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(onesoul, "_cache", {"at": 1e12, "events": [{
+        "title": "Winter Social", "status": "active", "starts_at": "2099-01-05T19:00:00+00:00",
+        "location_label": "London", "external_url": "https://example.com"}]})
+    c = TestClient(app)
+    r = c.post("/api/tournament", json={"brief": DEMO_BRIEF.model_dump(mode="json")}).json()
+    assert {o["strategy"] for o in r["outcomes"]} == {"aggressive", "balanced", "cooperative"}
+    assert "price_floor" not in str(r)
+    deals_ = [o for o in r["outcomes"] if o["deal"]]
+    w = r["outcomes"][r["winner"]]
+    assert w["terms"]["price"] == min(o["terms"]["price"] for o in deals_) and r["verdict"]["text"]
+
+    d = w["deal_state"]
+    assert c.post(f"/api/deals/{d['id']}/book").status_code == 409
+    for party in ("buyer", "provider"):
+        c.post(f"/api/deals/{d['id']}/approve", json={"party": party, "terms_hash": d["terms_hash"]})
+    k = c.post(f"/api/deals/{d['id']}/book").json()["booking"]
+    assert len(k["agenda"]) == 3 and k["event"]["title"] == "Winter Social"
+    body = c.get(f"/api/deals/{d['id']}/invite.ics").text.replace("\r\n ", "")
+    assert "Agenda:" in body and "Winter Social" in body
+
+
+def test_demo_replay_tournament_and_booking():
+    c = TestClient(app)
+    r = c.post("/api/demo/tournament").json()
+    assert r["recorded"] and "price_floor" not in str(r)
+    d = r["outcomes"][r["winner"]]["deal_state"]
+    for party in ("buyer", "provider"):
+        c.post(f"/api/deals/{d['id']}/approve", json={"party": party, "terms_hash": d["terms_hash"]})
+    assert c.post(f"/api/demo/book/{d['id']}").json()["booking"]["agenda"]

@@ -9,14 +9,15 @@ Matches synthetic renewable generators with commercial buyers looking for a powe
 | Track | What to look at |
 | --- | --- |
 | 01 Best agent on Modal | Screening runs 16 `screen_offer` Modal calls in parallel (each also asks Claude for a match reason); **Negotiate all in parallel** runs one `negotiate_offer` Modal call per eligible offer, each a Claude buyer/provider negotiation. Call ids are shown in the UI. |
+| 01 Strategy tournament | **Strategy tournament** runs 3 buyer strategies (aggressive, balanced, cooperative) against every eligible offer, one `negotiate_offer` Modal call per pairing. The cheapest agreed deal wins by rule and a Claude judge explains the price-versus-risk trade-off. |
 | 03 Matchmaker agent | Every eligible offer gets a Claude-written **"Why you should meet"** reason, grounded in the explainable score factors. |
-| 02 1soul match → booking | After both parties approve, **Book intro call** downloads a real calendar invite (`.ics`) for a 30-min buyer–provider call. The agent message transport is still a labelled 1soul simulation (see below). |
+| 02 1soul match → booking | After both parties approve, **Book intro call** runs a Claude booking agent that picks the call slot, the best live 1soul public event to meet at, and a deal-specific agenda, then writes the calendar invite (`.ics`). The agent message transport is still a labelled 1soul simulation (see below). |
 
 **Demo prototype only.** All projects, prices and outcomes are synthetic. Not an energy broker, legal adviser or contracting service.
 
 ## Rate limit
 
-Every endpoint that can call Claude (`/api/screen`, `/api/negotiate`, `/api/negotiate_all`, `/api/parse_brief`) is limited in memory to 30 requests per IP per hour and 500 per day across everyone. A full demo run is about 3 such requests. Change the limits with `PPA_LIMIT_PER_IP_HOUR` and `PPA_LIMIT_PER_DAY`.
+Every endpoint that can call Claude (`/api/screen`, `/api/negotiate`, `/api/negotiate_all`, `/api/tournament`, `/api/deals/{id}/book`, `/api/parse_brief`) is limited in memory to 30 requests per IP per hour and 500 per day across everyone. A full demo run is about 3 such requests. Change the limits with `PPA_LIMIT_PER_IP_HOUR` and `PPA_LIMIT_PER_DAY`.
 
 ## Plain-English brief and 1soul events
 

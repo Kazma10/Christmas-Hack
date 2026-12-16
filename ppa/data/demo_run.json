@@ -940,5 +940,484 @@
     "deal_state": null
    }
   ]
+ },
+ "tournament": {
+  "executor": "local",
+  "note": "Local fallback (simulation, not Modal): PPA_SCREENING=local",
+  "wall_ms": 4497.02,
+  "outcomes": [
+   {
+    "offer_id": "fenland-solar",
+    "project": "Fenland Sun Farm (synthetic)",
+    "transport": "Local test adapter (simulation, not 1soul)",
+    "transcript": [
+     {
+      "id": "c46804bd-ddec-4751-ad33-9a41687d3979",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "proposal",
+      "sent_at": "2026-12-16T14:36:38+00:00",
+      "price": 82.0,
+      "message": "We propose a synthetic PPA for Fenland Sun Farm, a solar project in England, at £82/MWh for 5,000 MWh per year over a 10-year term starting 1 April 2027. We look forward to your response.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "62174cb4-e336-4b92-b39e-6f59a7848900",
+      "channel": "local",
+      "from": "buyer",
+      "to": "provider",
+      "kind": "counteroffer",
+      "sent_at": "2026-12-16T14:36:39+00:00",
+      "price": 74.0,
+      "message": "Thank you for the proposal at £82/MWh, but it sits well above comparable eligible projects, such as Scottish wind, publicly asking around £76/MWh. We can offer £74/MWh for the 5,000 MWh/yr, 10-year term starting 1 April 2027.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "2e6389a9-4bc2-4d16-99c4-0b5614babec0",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "accept",
+      "sent_at": "2026-12-16T14:36:40+00:00",
+      "price": 74.0,
+      "message": "We accept the counteroffer of £74/MWh for 5,000 MWh per year over a 10-year term starting 1 April 2027. We look forward to finalising the agreement.",
+      "author": "anthropic:claude-haiku-5-5"
+     }
+    ],
+    "notes": [],
+    "checks": [
+     {
+      "name": "price within buyer ceiling",
+      "ok": true,
+      "detail": "£74 ≤ £80"
+     },
+     {
+      "name": "price at or above provider floor",
+      "ok": true,
+      "detail": "floor is confidential; checked by the rules engine"
+     },
+     {
+      "name": "volume available",
+      "ok": true,
+      "detail": "5,000 ≤ 8,000 MWh/yr"
+     },
+     {
+      "name": "term acceptable to both",
+      "ok": true,
+      "detail": "10 yrs"
+     },
+     {
+      "name": "start date acceptable to both",
+      "ok": true,
+      "detail": "2027-04-01"
+     }
+    ],
+    "counteroffers": 1,
+    "deal": true,
+    "terms": {
+     "offer_id": "fenland-solar",
+     "project": "Fenland Sun Farm (synthetic)",
+     "price": 74.0,
+     "annual_mwh": 5000.0,
+     "term_years": 10,
+     "start_date": "2027-04-01"
+    },
+    "reason": null,
+    "strategy": "aggressive",
+    "task_id": null,
+    "elapsed_ms": 4483.67,
+    "call_id": null,
+    "deal_state": null
+   },
+   {
+    "offer_id": "fenland-solar",
+    "project": "Fenland Sun Farm (synthetic)",
+    "transport": "Local test adapter (simulation, not 1soul)",
+    "transcript": [
+     {
+      "id": "c87d1ce1-f705-4318-a2e6-d68902f82f57",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "proposal",
+      "sent_at": "2026-12-16T14:36:38+00:00",
+      "price": 82.0,
+      "message": "We propose a synthetic PPA for Fenland Sun Farm, a solar project in England, at £82/MWh for 5,000 MWh per year over a 10-year term starting 1 April 2027. We look forward to your response.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "f2dd352f-4cdf-48d1-9aef-75d210e3f4a7",
+      "channel": "local",
+      "from": "buyer",
+      "to": "provider",
+      "kind": "counteroffer",
+      "sent_at": "2026-12-16T14:36:39+00:00",
+      "price": 78.5,
+      "message": "Thank you for the proposal of £82/MWh for 5,000 MWh/yr over 10 years from 1 April 2027. Comparable eligible projects are publicly asking around £76/MWh, so we can offer £78.50/MWh if you can meet us there.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "e3774ce5-8982-4f2b-8bf8-6f93c9a76089",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "accept",
+      "sent_at": "2026-12-16T14:36:40+00:00",
+      "price": 78.5,
+      "message": "We accept your counter of £78.5/MWh for 5,000 MWh per year over 10 years starting 1 April 2027. We look forward to finalising the agreement.",
+      "author": "anthropic:claude-haiku-5-5"
+     }
+    ],
+    "notes": [],
+    "checks": [
+     {
+      "name": "price within buyer ceiling",
+      "ok": true,
+      "detail": "£78.5 ≤ £80"
+     },
+     {
+      "name": "price at or above provider floor",
+      "ok": true,
+      "detail": "floor is confidential; checked by the rules engine"
+     },
+     {
+      "name": "volume available",
+      "ok": true,
+      "detail": "5,000 ≤ 8,000 MWh/yr"
+     },
+     {
+      "name": "term acceptable to both",
+      "ok": true,
+      "detail": "10 yrs"
+     },
+     {
+      "name": "start date acceptable to both",
+      "ok": true,
+      "detail": "2027-04-01"
+     }
+    ],
+    "counteroffers": 1,
+    "deal": true,
+    "terms": {
+     "offer_id": "fenland-solar",
+     "project": "Fenland Sun Farm (synthetic)",
+     "price": 78.5,
+     "annual_mwh": 5000.0,
+     "term_years": 10,
+     "start_date": "2027-04-01"
+    },
+    "reason": null,
+    "strategy": "balanced",
+    "task_id": null,
+    "elapsed_ms": 4296.27,
+    "call_id": null,
+    "deal_state": null
+   },
+   {
+    "offer_id": "fenland-solar",
+    "project": "Fenland Sun Farm (synthetic)",
+    "transport": "Local test adapter (simulation, not 1soul)",
+    "transcript": [
+     {
+      "id": "cbe5c55f-e5b0-4763-bf6d-eeb18b428248",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "proposal",
+      "sent_at": "2026-12-16T14:36:38+00:00",
+      "price": 82.0,
+      "message": "We propose a synthetic PPA for Fenland Sun Farm, a solar project in England, at £82/MWh for 5,000 MWh per year over a 10-year term starting 1 April 2027. We look forward to your response.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "b3b7d056-317f-48ea-9e4c-1e06b871d644",
+      "channel": "local",
+      "from": "buyer",
+      "to": "provider",
+      "kind": "counteroffer",
+      "sent_at": "2026-12-16T14:36:39+00:00",
+      "price": 79.2,
+      "message": "Thank you for the proposal from Fenland Sun Farm. Given comparable eligible wind projects in Scotland are publicly asking around £76/MWh, we would be pleased to proceed at £79.20/MWh for 5,000 MWh/yr over 10 years from 1 April 2027.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "660d1631-aa2c-4b36-aaa1-f569b0b2c27d",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "accept",
+      "sent_at": "2026-12-16T14:36:40+00:00",
+      "price": 79.2,
+      "message": "We accept the counter of £79.2/MWh for 5,000 MWh per year over 10 years starting 1 April 2027. We look forward to finalising the agreement.",
+      "author": "anthropic:claude-haiku-5-5"
+     }
+    ],
+    "notes": [],
+    "checks": [
+     {
+      "name": "price within buyer ceiling",
+      "ok": true,
+      "detail": "£79.2 ≤ £80"
+     },
+     {
+      "name": "price at or above provider floor",
+      "ok": true,
+      "detail": "floor is confidential; checked by the rules engine"
+     },
+     {
+      "name": "volume available",
+      "ok": true,
+      "detail": "5,000 ≤ 8,000 MWh/yr"
+     },
+     {
+      "name": "term acceptable to both",
+      "ok": true,
+      "detail": "10 yrs"
+     },
+     {
+      "name": "start date acceptable to both",
+      "ok": true,
+      "detail": "2027-04-01"
+     }
+    ],
+    "counteroffers": 1,
+    "deal": true,
+    "terms": {
+     "offer_id": "fenland-solar",
+     "project": "Fenland Sun Farm (synthetic)",
+     "price": 79.2,
+     "annual_mwh": 5000.0,
+     "term_years": 10,
+     "start_date": "2027-04-01"
+    },
+    "reason": null,
+    "strategy": "cooperative",
+    "task_id": null,
+    "elapsed_ms": 4494.49,
+    "call_id": null,
+    "deal_state": null
+   },
+   {
+    "offer_id": "moray-wind",
+    "project": "Moray Firth Wind (synthetic)",
+    "transport": "Local test adapter (simulation, not 1soul)",
+    "transcript": [
+     {
+      "id": "5abd5203-7eb9-4f4c-a53e-db19abf1b90e",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "proposal",
+      "sent_at": "2026-12-16T14:36:38+00:00",
+      "price": 76.0,
+      "message": "We propose a synthetic PPA for 5,000 MWh per year over 10 years from 1 January 2027, from Moray Firth Wind in Scotland, at £76/MWh. Please let us know if this works for your offtake.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "02bcf12a-9054-4c37-868e-6d8d042cc0ee",
+      "channel": "local",
+      "from": "buyer",
+      "to": "provider",
+      "kind": "counteroffer",
+      "sent_at": "2026-12-16T14:36:39+00:00",
+      "price": 69.0,
+      "message": "Thank you for the proposal at £76/MWh for 5,000 MWh/yr over 10 years from 2027-01-01. We counter at £69/MWh, which reflects current market pricing and competing eligible offers.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "f135da97-a5ee-4ca7-902c-9576c0be9829",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "decline",
+      "sent_at": "2026-12-16T14:36:40+00:00",
+      "price": 69.0,
+      "message": "Thank you for your counter at £69/MWh. We are unable to accept this price for the 5,000 MWh/yr, 10-year term starting 1 January 2027.",
+      "author": "anthropic:claude-haiku-5-5"
+     }
+    ],
+    "notes": [],
+    "checks": [],
+    "counteroffers": 1,
+    "deal": false,
+    "terms": null,
+    "reason": "No deal: the single counteroffer was declined.",
+    "strategy": "aggressive",
+    "task_id": null,
+    "elapsed_ms": 4241.23,
+    "call_id": null,
+    "deal_state": null
+   },
+   {
+    "offer_id": "moray-wind",
+    "project": "Moray Firth Wind (synthetic)",
+    "transport": "Local test adapter (simulation, not 1soul)",
+    "transcript": [
+     {
+      "id": "02bc4fa0-d66f-4190-9a52-bd40b6066f7c",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "proposal",
+      "sent_at": "2026-12-16T14:36:38+00:00",
+      "price": 76.0,
+      "message": "We propose a synthetic PPA for 5,000 MWh per year over 10 years from 1 January 2027, with Moray Firth Wind (synthetic) wind generation in Scotland, at £76/MWh. We look forward to your response.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "f264dfe7-3951-4f49-adf9-c0a8041572e3",
+      "channel": "local",
+      "from": "buyer",
+      "to": "provider",
+      "kind": "accept",
+      "sent_at": "2026-12-16T14:36:39+00:00",
+      "price": 76.0,
+      "message": "We accept the proposal of £76/MWh for 5,000 MWh per year over 10 years starting 1 January 2027. This price is within our target range and compares favourably with the £82/MWh publicly sought by other eligible projects.",
+      "author": "anthropic:claude-haiku-5-5"
+     }
+    ],
+    "notes": [],
+    "checks": [
+     {
+      "name": "price within buyer ceiling",
+      "ok": true,
+      "detail": "£76 ≤ £80"
+     },
+     {
+      "name": "price at or above provider floor",
+      "ok": true,
+      "detail": "floor is confidential; checked by the rules engine"
+     },
+     {
+      "name": "volume available",
+      "ok": true,
+      "detail": "5,000 ≤ 12,000 MWh/yr"
+     },
+     {
+      "name": "term acceptable to both",
+      "ok": true,
+      "detail": "10 yrs"
+     },
+     {
+      "name": "start date acceptable to both",
+      "ok": true,
+      "detail": "2027-01-01"
+     }
+    ],
+    "counteroffers": 0,
+    "deal": true,
+    "terms": {
+     "offer_id": "moray-wind",
+     "project": "Moray Firth Wind (synthetic)",
+     "price": 76.0,
+     "annual_mwh": 5000.0,
+     "term_years": 10,
+     "start_date": "2027-01-01"
+    },
+    "reason": null,
+    "strategy": "balanced",
+    "task_id": null,
+    "elapsed_ms": 3180.48,
+    "call_id": null,
+    "deal_state": null
+   },
+   {
+    "offer_id": "moray-wind",
+    "project": "Moray Firth Wind (synthetic)",
+    "transport": "Local test adapter (simulation, not 1soul)",
+    "transcript": [
+     {
+      "id": "7e0b7828-52c0-4fef-9907-dcbcffad95d7",
+      "channel": "local",
+      "from": "provider",
+      "to": "buyer",
+      "kind": "proposal",
+      "sent_at": "2026-12-16T14:36:38+00:00",
+      "price": 76.0,
+      "message": "We propose a synthetic PPA for 5,000 MWh per year over 10 years from 1 January 2027, from our Moray Firth wind project in Scotland, at £76/MWh. Happy to discuss the proposal.",
+      "author": "anthropic:claude-haiku-5-5"
+     },
+     {
+      "id": "24a81cee-338b-42c5-9100-bfa77e5024d3",
+      "channel": "local",
+      "from": "buyer",
+      "to": "provider",
+      "kind": "accept",
+      "sent_at": "2026-12-16T14:36:39+00:00",
+      "price": 76.0,
+      "message": "We accept the proposal of £76/MWh for 5,000 MWh/yr over 10 years starting 1 January 2027. We look forward to finalising the agreement with Moray Firth Wind.",
+      "author": "anthropic:claude-haiku-5-5"
+     }
+    ],
+    "notes": [],
+    "checks": [
+     {
+      "name": "price within buyer ceiling",
+      "ok": true,
+      "detail": "£76 ≤ £80"
+     },
+     {
+      "name": "price at or above provider floor",
+      "ok": true,
+      "detail": "floor is confidential; checked by the rules engine"
+     },
+     {
+      "name": "volume available",
+      "ok": true,
+      "detail": "5,000 ≤ 12,000 MWh/yr"
+     },
+     {
+      "name": "term acceptable to both",
+      "ok": true,
+      "detail": "10 yrs"
+     },
+     {
+      "name": "start date acceptable to both",
+      "ok": true,
+      "detail": "2027-01-01"
+     }
+    ],
+    "counteroffers": 0,
+    "deal": true,
+    "terms": {
+     "offer_id": "moray-wind",
+     "project": "Moray Firth Wind (synthetic)",
+     "price": 76.0,
+     "annual_mwh": 5000.0,
+     "term_years": 10,
+     "start_date": "2027-01-01"
+    },
+    "reason": null,
+    "strategy": "cooperative",
+    "task_id": null,
+    "elapsed_ms": 2968.98,
+    "call_id": null,
+    "deal_state": null
+   }
+  ],
+  "winner": 0,
+  "verdict": {
+   "text": "The aggressive strategy against Fenland Sun Farm wins because it closed the cheapest agreed deal of the tournament at £74/MWh, undercutting the balanced (£78.5) and cooperative (£79.2) approaches with the same provider. The results also show the trade-off: the aggressive approach that secured the lowest price failed to reach any deal with Moray Firth Wind, while the more conciliatory strategies closed at £76/MWh there, so pushing hard for a low price carries a real risk of walking away with nothing.",
+   "author": "anthropic:claude-haiku-5-5"
+  }
+ },
+ "booking": {
+  "agenda": [
+   "Confirm the 10-year synthetic PPA terms: £74/MWh for 5,000 MWh/yr from 1 April 2027",
+   "Review Fenland Sun Farm delivery profile, settlement mechanics and reporting",
+   "Agree next steps and timeline to finalise the contract before the 2027 start date"
+  ],
+  "reason": "An early weekday slot gives both parties a clear window, and The Winter Formal in London is the 1soul event nearest both sides for meeting in person.",
+  "event": {
+   "title": "The Winter Formal",
+   "tagline": "London's uni dating show on a yacht",
+   "event_type": "event_social",
+   "starts_at": "2026-12-09T19:00:00+00:00",
+   "timezone": "Europe/London",
+   "location_label": "Tower Millennium Pier, London",
+   "external_url": "https://luma.com/pkazoqmf"
+  },
+  "author": "anthropic:claude-haiku-5-5"
  }
 }
