@@ -10,7 +10,7 @@ import modal
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install_from_requirements("requirements.txt")
-    .add_local_python_source("soulbook")
+    .add_local_python_source("soulbook", ignore=["**/__pycache__/**"])
 )
 app = modal.App("soulbook", image=image)
 
