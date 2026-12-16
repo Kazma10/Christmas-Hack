@@ -125,3 +125,26 @@ def meet_reason(brief: dict, offer: dict, result: dict) -> dict:
         return {"text": text, "author": f"anthropic:{model_name()}"}
     except Exception as e:
         return {"text": fallback, "author": f"rules (Anthropic error: {type(e).__name__})"}
+
+
+BRIEF_SYSTEM = (
+    "You turn a corporate buyer's plain-English description of their renewable power needs into a structured "
+    "PPA buyer brief for a synthetic hackathon demo. Region is one of GB, England, Scotland, Wales (GB if unsure). "
+    "Technologies are lowercase words such as wind, solar, hydro, most preferred first. Convert GWh to MWh. "
+    "Where the text says nothing, use these defaults: {defaults}.")
+
+
+def parse_brief(text: str, defaults: dict) -> dict:
+    """Plain-English needs -> BuyerBrief fields via a Claude tool call. Raises if Claude is unavailable."""
+    import anthropic
+
+    from .models import BuyerBrief
+
+    schema = BuyerBrief.model_json_schema()
+    resp = anthropic.Anthropic().messages.create(
+        model=model_name(), max_tokens=1024, system=BRIEF_SYSTEM.format(defaults=defaults),
+        tools=[{"name": "set_brief", "description": "Fill in the buyer brief", "input_schema": schema}],
+        tool_choice={"type": "auto"},
+        messages=[{"role": "user", "content": text + "\n\nReply only by calling the set_brief tool."}])
+    block = next(b for b in resp.content if b.type == "tool_use")
+    return BuyerBrief(**{**defaults, **block.input}).model_dump(mode="json")

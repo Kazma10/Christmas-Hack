@@ -12,6 +12,11 @@ Matches synthetic renewable generators with commercial buyers looking for a powe
 
 **Demo prototype only.** All projects, prices and outcomes are synthetic. Not an energy broker, legal adviser or contracting service.
 
+## Plain-English brief and 1soul events
+
+- **Fill brief with Claude** (`POST /api/parse_brief`): type your needs in a sentence and Claude fills the form through a tool call validated against `BuyerBrief`.
+- **Meet in person at a 1soul event** (`GET /api/onesoul/events`): once a deal is approved, the page lists real 1soul public events from `https://api.1soul.ai/events/public`, which needs no auth. Agent messaging still goes through the labelled local adapter.
+
 ## 2-minute demo script
 
 1. **0:00 Problem (15s).** Corporate buyers want renewable PPAs; matching them with generators is slow and opaque.

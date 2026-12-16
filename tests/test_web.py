@@ -47,3 +47,21 @@ def test_meet_reason_parallel_negotiations_and_invite(monkeypatch):
     assert ics.status_code == 200 and ics.headers["content-type"].startswith("text/calendar")
     body = ics.text.replace("\r\n ", "")
     assert "BEGIN:VEVENT" in body and "ORGANIZER" in body and "T100000Z" in body and "Fenland" in body
+
+
+def test_parse_brief_needs_claude(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert TestClient(app).post("/api/parse_brief", json={"text": "5 GWh of wind"}).status_code == 503
+
+
+def test_onesoul_events(monkeypatch):
+    from ppa import onesoul
+
+    ev = lambda t, s: {"title": t, "starts_at": s, "status": "active", "location_label": "London", "secret": 1}
+    monkeypatch.setattr(onesoul, "_fetch_events", lambda: [ev("Old", "2020-01-01T10:00:00+00:00"),
+                                                         ev("New", "2099-01-01T10:00:00+00:00")])
+    onesoul._cache.clear()
+    r = TestClient(app).get("/api/onesoul/events").json()
+    assert [e["title"] for e in r["upcoming"]] == ["New"] and [e["title"] for e in r["recent"]] == ["Old"]
+    assert "secret" not in str(r)
+    onesoul._cache.clear()

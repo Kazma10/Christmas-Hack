@@ -6,13 +6,13 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import agents, deals
 from .matching import load_offers, rank, screen_offer
 from .models import DEMO_BRIEF, BuyerBrief
 from .negotiation import negotiate
-from .onesoul import get_transport
+from .onesoul import get_transport, public_events
 from .screening import negotiate_all, results_from, screen_all
 
 app = FastAPI(title="PPA Matchmaker")
@@ -26,6 +26,10 @@ class NegotiateRequest(BaseModel):
 
 class NegotiateAllRequest(BaseModel):
     brief: BuyerBrief
+
+
+class ParseBriefRequest(BaseModel):
+    text: str = Field(min_length=3, max_length=1000)
 
 
 class ApproveRequest(BaseModel):
@@ -117,3 +121,22 @@ def invite(deal_id: str):
         raise HTTPException(409, str(e))
     return Response(ics, media_type="text/calendar",
                     headers={"Content-Disposition": f'attachment; filename="ppa-intro-{deal_id}.ics"'})
+
+
+@app.post("/api/parse_brief")
+def parse_brief(req: ParseBriefRequest):
+    if not agents.anthropic_enabled():
+        raise HTTPException(503, "Claude is not configured; fill in the form instead")
+    try:
+        return {"brief": agents.parse_brief(req.text, DEMO_BRIEF.model_dump(mode="json")),
+                "author": f"anthropic:{agents.model_name()}"}
+    except Exception as e:
+        raise HTTPException(422, f"Could not turn that into a brief ({type(e).__name__}); try rephrasing")
+
+
+@app.get("/api/onesoul/events")
+def onesoul_events():
+    try:
+        return public_events()
+    except Exception as e:
+        raise HTTPException(502, f"1soul events API unavailable ({type(e).__name__})")
