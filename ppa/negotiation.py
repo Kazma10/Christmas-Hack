@@ -1,6 +1,8 @@
 """One proposal and at most one counteroffer. Agents suggest; the validator decides what is allowed."""
 from __future__ import annotations
 
+import re
+
 from datetime import date
 
 from . import agents
@@ -28,8 +30,11 @@ def validate_terms(brief: BuyerBrief, offer: ProviderOffer, terms: Terms) -> lis
 
 def _redact_floor(offer: ProviderOffer, message: str, price: float) -> str:
     """The provider agent knows its floor; make sure a custom instruction can't get it into the transcript."""
-    floor = f"£{offer.price_floor:g}"
-    return message if price == offer.price_floor else message.replace(floor, "£[confidential]")
+    if price == offer.price_floor:
+        return message
+    num = f"{offer.price_floor:g}"
+    core = re.escape(num) + (r"0*" if "." in num else r"(?:\.0+)?")
+    return re.sub(rf"(?<![\d.,])(?:£\s?)?{core}(?!\.?\d)", "£[confidential]", message)
 
 
 def negotiate(brief: BuyerBrief, offer: ProviderOffer, transport, strategy: str | None = None,
